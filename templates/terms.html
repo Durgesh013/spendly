@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Terms and Conditions — Spendly{% endblock %}
+
+{% block head %}
+<style>
+    .terms { max-width: 760px; margin: 0 auto; padding: 4rem 2rem; }
+    .terms-header { text-align: center; margin-bottom: 2rem; }
+    .terms-header h1 {
+        font-family: var(--font-display);
+        font-size: clamp(2rem, 4vw, 2.75rem);
+        line-height: 1.2;
+        margin-bottom: 0.5rem;
+    }
+    .terms-updated { color: var(--ink-muted); font-size: 0.9rem; }
+    .terms-card {
+        background: var(--paper-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 2.5rem;
+    }
+    .terms-card h2 {
+        font-family: var(--font-display);
+        font-size: 1.35rem;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--border-soft);
+    }
+    .terms-card p, .terms-card li { color: var(--ink-soft); line-height: 1.7; }
+    .terms-card * + p, .terms-card ul { margin-top: 0.75rem; }
+    .terms-card ul { padding-left: 1.25rem; }
+    .terms-card li::marker { color: var(--accent); }
+
+    @media (max-width: 600px) {
+        .terms { padding: 3rem 1rem; }
+        .terms-card { padding: 1.5rem; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<article class="terms">
+    <header class="terms-header">
+        <h1>Terms and Conditions</h1>
+        <p class="terms-updated">Last updated: 22 December 2026</p>
+    </header>
+
+    <div class="terms-card">
+        <p>These terms apply to your use of Spendly, a personal expense tracking app. Please read them before using the service.</p>
+
+        <h2>1. Acceptance of Terms</h2>
+        <p>By creating an account or using Spendly, you agree to these terms. If you do not agree with them, please do not use the service.</p>
+
+        <h2>2. Use of Service</h2>
+        <p>Spendly helps you record and review your personal expenses. When using it, you agree to:</p>
+        <ul>
+            <li>Provide accurate account information and keep your password confidential.</li>
+            <li>Take responsibility for activity that happens under your account.</li>
+            <li>Use the service only for lawful, personal purposes.</li>
+            <li>Not attempt to disrupt the service or access another person's account or data.</li>
+        </ul>
+        <p>We may suspend or close accounts that break these terms.</p>
+
+        <h2>3. User Data</h2>
+        <p>The expenses and other information you enter remain yours. You allow us to store and process this information so that we can provide the service to you.</p>
+        <p>You are responsible for the accuracy of what you enter. We recommend keeping your own copies of any important financial records.</p>
+
+        <h2>4. Limitation of Liability</h2>
+        <p>Spendly is provided "as is", without guarantees that it will always be available or free of errors. Its totals and summaries are for general information only and are not financial, tax or legal advice.</p>
+        <p>To the extent permitted by law, we are not liable for indirect losses, lost data, or financial decisions made using the service.</p>
+
+        <h2>5. Changes to Terms</h2>
+        <p>We may update these terms from time to time. When we do, we will post the new version on this page and change the date above. If you continue to use Spendly after an update, you accept the revised terms.</p>
+    </div>
+</article>
+
+{% endblock %}
