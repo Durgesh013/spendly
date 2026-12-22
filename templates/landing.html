@@ -19,6 +19,7 @@
         <div class="hero-actions">
             <a href="{{ url_for('register') }}" class="btn-primary">Start tracking free</a>
             <a href="{{ url_for('login') }}" class="btn-ghost">Sign in</a>
+            <button type="button" class="btn-ghost btn-how" id="how-open">See how it works</button>
         </div>
     </div>
     <div class="hero-visual">
@@ -97,4 +98,49 @@
     </div>
 </section>
 
+<dialog class="video-modal" id="how-modal" aria-label="See how Spendly works">
+    <div class="video-modal-inner">
+        <button type="button" class="video-modal-close" id="how-close" aria-label="Close video">&times;</button>
+        <div class="video-modal-frame" id="how-frame"></div>
+    </div>
+</dialog>
+
+{# Placeholder video: replace the ID after /embed/ with your own. #}
+<template id="how-video">
+    <iframe src="https://www.youtube-nocookie.com/embed/M7lc1UVf-VE"
+            title="How Spendly works"
+            allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen></iframe>
+</template>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        const modal = document.getElementById('how-modal');
+        const frame = document.getElementById('how-frame');
+        const video = document.getElementById('how-video');
+
+        document.getElementById('how-open').addEventListener('click', function () {
+            frame.replaceChildren(video.content.cloneNode(true));
+            modal.showModal();
+        });
+
+        document.getElementById('how-close').addEventListener('click', function () {
+            modal.close();
+        });
+
+        // The inner wrapper fills the dialog, so a click on the dialog itself is outside it.
+        modal.addEventListener('click', function (event) {
+            if (event.target === modal) modal.close();
+        });
+
+        // Runs however the modal closes, including Esc. Removing the iframe stops the video.
+        modal.addEventListener('close', function () {
+            frame.replaceChildren();
+        });
+    })();
+</script>
 {% endblock %}
