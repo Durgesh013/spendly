@@ -1,12 +1,30 @@
-from flask import Flask, render_template
+import re
+import sqlite3
 
-from database.db import get_db, init_db, seed_db
+from flask import Flask, redirect, render_template, request, url_for
+
+from database.db import create_user, get_db, init_db, seed_db
+
+# Domain labels exclude dots so matching stays linear on hostile input.
+EMAIL_PATTERN = re.compile(r"[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+")
+MIN_PASSWORD_LENGTH = 8
 
 app = Flask(__name__)
 
 with app.app_context():
     init_db()
     seed_db()
+
+
+def _registration_error(name, email, password):
+    """Return the first validation error message, or None if all is valid."""
+    if not name:
+        return "Please enter your full name."
+    if not EMAIL_PATTERN.fullmatch(email):
+        return "Please enter a valid email address."
+    if len(password) < MIN_PASSWORD_LENGTH:
+        return f"Password must be at least {MIN_PASSWORD_LENGTH} characters."
+    return None
 
 
 # ------------------------------------------------------------------ #
@@ -18,14 +36,36 @@ def landing():
     return render_template("landing.html")
 
 
-@app.route("/register")
+@app.route("/register", methods=["GET", "POST"])
 def register():
-    return render_template("register.html")
+    if request.method == "GET":
+        return render_template("register.html")
+
+    name = request.form.get("name", "").strip()
+    email = request.form.get("email", "").strip().lower()
+    password = request.form.get("password", "")
+
+    error = _registration_error(name, email, password)
+    if error:
+        return render_template(
+            "register.html", error=error, name=name, email=email
+        ), 400
+
+    try:
+        create_user(name, email, password)
+    except sqlite3.IntegrityError:
+        error = "This email is already registered. Please sign in instead."
+        return render_template(
+            "register.html", error=error, name=name, email=email
+        ), 409
+
+    return redirect(url_for("login", registered=1))
 
 
 @app.route("/login")
 def login():
-    return render_template("login.html")
+    registered = "registered" in request.args
+    return render_template("login.html", registered=registered)
 
 
 @app.route("/terms")
