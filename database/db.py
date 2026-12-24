@@ -3,9 +3,12 @@ from contextlib import closing
 from datetime import date
 from pathlib import Path
 
-from werkzeug.security import generate_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
 DB_PATH = Path(__file__).resolve().parent.parent / "expense_tracker.db"
+
+# Checked when an email is unknown, so login takes as long as for a real user.
+DUMMY_PASSWORD_HASH = generate_password_hash("dummy")
 
 # (day of month, category, amount, description)
 # Days stay <= 28 so they are valid in every month.
@@ -94,3 +97,26 @@ def create_user(name, email, password):
             "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
             (name, email, generate_password_hash(password)),
         ).lastrowid
+
+
+def authenticate_user(email, password):
+    """Return the user's id if the credentials are correct, otherwise None.
+
+    Pass an already trimmed, lowercased email, as for create_user().
+    """
+    with closing(get_db()) as conn:
+        user = conn.execute(
+            "SELECT id, password_hash FROM users WHERE email = ?", (email,)
+        ).fetchone()
+
+    password_hash = user["password_hash"] if user else DUMMY_PASSWORD_HASH
+    password_matches = check_password_hash(password_hash, password)
+    return user["id"] if user and password_matches else None
+
+
+def get_user_by_id(user_id):
+    """Return the user's id, name and email, or None if there is no such user."""
+    with closing(get_db()) as conn:
+        return conn.execute(
+            "SELECT id, name, email FROM users WHERE id = ?", (user_id,)
+        ).fetchone()
