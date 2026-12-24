@@ -1,3 +1,4 @@
+import re
 from contextlib import closing
 
 import pytest
@@ -23,7 +24,7 @@ def session_data(client):
 
 def assert_signed_in(client, name="Demo User"):
     page = client.get("/").text
-    assert f">{name}</span>" in page
+    assert f">{name}</a>" in page
     assert 'href="/logout"' in page
     assert 'href="/login"' not in page
 
@@ -33,6 +34,7 @@ def assert_signed_out(client):
     assert 'href="/logout"' not in page
     assert 'href="/login"' in page
     assert "Get started" in page
+    assert 'class="nav-user"' not in page
 
 
 def test_demo_login(client):
@@ -118,11 +120,13 @@ def test_failed_login_keeps_current_session(client):
     assert_signed_in(client)
 
 
-@pytest.mark.parametrize("path", ["/", "/terms", "/privacy"])
+@pytest.mark.parametrize("path", ["/", "/terms", "/privacy", "/profile"])
 def test_navbar_shows_user_on_every_page(client, path):
     sign_in(client)
     page = client.get(path).text
-    assert ">Demo User</span>" in page
+    assert re.search(
+        r'<a href="/profile" class="nav-user"[^>]*>Demo User</a>', page
+    )
     assert "Sign out" in page
     assert "Get started" not in page
 

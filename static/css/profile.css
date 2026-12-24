@@ -5,33 +5,7 @@
 .profile {
     max-width: var(--max-width);
     margin: 0 auto;
-    padding: 3rem 2rem;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem;
-}
-
-.profile-title {
-    font-family: var(--font-display);
-    font-size: 2rem;
-    font-weight: 400;
-    line-height: 1.2;
-}
-
-/* min-width lets the table scroll inside its card instead of widening the page. */
-.profile-card {
-    min-width: 0;
-    background: var(--paper-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: 1.5rem;
-}
-
-.profile-card h2 {
-    font-family: var(--font-display);
-    font-size: 1.3rem;
-    font-weight: 400;
-    line-height: 1.3;
+    padding: 4rem 2rem 5rem;
 }
 
 .profile-grid {
@@ -41,14 +15,36 @@
     align-items: start;
 }
 
+.profile-card {
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 2rem;
+}
+
+.profile-card-title {
+    margin-bottom: 1.25rem;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+.icon {
+    flex-shrink: 0;
+    width: 1em;
+    height: 1em;
+}
+
 /* ------------------------------------------------------------------ */
-/* User card                                                           */
+/* Header                                                              */
 /* ------------------------------------------------------------------ */
 
-.profile-user {
+.profile-header {
     display: flex;
     align-items: center;
-    gap: 1.25rem;
+    gap: 2rem;
+    margin-bottom: 2.5rem;
 }
 
 .profile-avatar {
@@ -56,105 +52,172 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 64px;
-    height: 64px;
+    width: 112px;
+    height: 112px;
+    border: 1px solid var(--accent);
     border-radius: 50%;
-    background: var(--accent);
-    color: var(--paper);
-    font-size: 1.3rem;
-    font-weight: 600;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: 2.5rem;
+    line-height: 1;
 }
 
-.profile-user-details {
+.profile-identity { min-width: 0; }
+
+.profile-eyebrow {
+    color: var(--accent);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.profile-name {
+    margin-bottom: 0.5rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+}
+
+.profile-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    color: var(--ink-muted);
+    font-size: 0.95rem;
+    list-style: none;
+}
+
+.profile-meta li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     min-width: 0;
     overflow-wrap: anywhere;
 }
 
-.profile-user-details p {
-    color: var(--ink-muted);
+/* ------------------------------------------------------------------ */
+/* Summary                                                             */
+/* ------------------------------------------------------------------ */
+
+.profile-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: end;
+    margin-bottom: 1.5rem;
+    padding: 2.5rem 2rem;
+    border-radius: var(--radius-lg);
+    background: var(--accent);
+    color: var(--paper);
+}
+
+.stat {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-width: 0;
+}
+
+.stat:not(.stat-main) {
+    justify-content: flex-start;
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--ink-muted);
+}
+
+.stat-label,
+.stat-note {
+    color: var(--accent-light);
     font-size: 0.9rem;
 }
 
-/* ------------------------------------------------------------------ */
-/* Stats                                                               */
-/* ------------------------------------------------------------------ */
-
-.profile-stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.5rem;
-}
-
-.stat-label {
-    color: var(--ink-muted);
-    font-size: 0.85rem;
-    font-weight: 500;
-}
-
 .stat-value {
-    font-size: 1.6rem;
-    font-weight: 600;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
     line-height: 1.3;
     overflow-wrap: anywhere;
+}
+
+.stat-main .stat-value {
+    font-size: clamp(2.75rem, 7vw, 4.75rem);
+    letter-spacing: -0.02em;
+    line-height: 1.05;
 }
 
 /* ------------------------------------------------------------------ */
 /* Transactions                                                        */
 /* ------------------------------------------------------------------ */
 
-.profile-table-wrap {
-    margin-top: 1rem;
-    overflow-x: auto;
-}
-
-.profile-table {
+.ledger {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.9rem;
-    white-space: nowrap;
+    font-size: 0.95rem;
 }
 
-.profile-table th,
-.profile-table td {
-    padding: 0.75rem;
+.ledger th,
+.ledger td {
+    padding: 0.9rem 1rem 0.9rem 0;
     border-bottom: 1px solid var(--border-soft);
     text-align: left;
 }
 
-.profile-table th {
+.ledger th {
+    padding-top: 0;
+    border-bottom-color: var(--border);
     color: var(--ink-muted);
     font-size: 0.8rem;
     font-weight: 500;
 }
 
-.profile-table tbody tr:last-child td { border-bottom: none; }
+.ledger tbody tr:last-child td {
+    padding-bottom: 0;
+    border-bottom: none;
+}
 
-.profile-table .profile-amount {
+.ledger-date {
+    color: var(--ink-muted);
+    white-space: nowrap;
+}
+
+.ledger .ledger-description {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.ledger .ledger-amount {
+    padding-right: 0;
     text-align: right;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 /* ------------------------------------------------------------------ */
 /* Category badges                                                     */
 /* ------------------------------------------------------------------ */
 
+/* The icon and label identify the category; colour only supports them. */
 .badge {
-    display: inline-block;
-    padding: 0.15rem 0.65rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.7rem;
     border-radius: 999px;
     background: var(--paper-warm);
     color: var(--ink-soft);
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     font-weight: 500;
 }
 
 .badge-food { background: var(--accent-light); color: var(--accent); }
-.badge-transport { background: var(--ink-soft); color: var(--paper); }
-.badge-bills { background: var(--accent-2-light); color: var(--ink); }
+.badge-transport { background: var(--paper-warm); color: var(--ink-soft); }
+.badge-bills { background: var(--accent-2-light); color: var(--ink-soft); }
 .badge-health { background: var(--danger-light); color: var(--danger); }
-.badge-entertainment { background: var(--accent-2); color: var(--ink); }
-.badge-shopping { background: var(--accent); color: var(--paper); }
-.badge-other { background: var(--border-soft); color: var(--ink-soft); }
+.badge-entertainment { background: var(--accent-2-light); color: var(--ink-soft); }
+.badge-shopping { background: var(--accent-light); color: var(--accent); }
+.badge-other { background: var(--paper-warm); color: var(--ink-soft); }
 
 /* ------------------------------------------------------------------ */
 /* Category breakdown                                                  */
@@ -163,21 +226,27 @@
 .category-list {
     display: grid;
     gap: 1.1rem;
-    margin-top: 1.25rem;
     list-style: none;
 }
 
 .category-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.35rem 0.75rem;
-    font-size: 0.9rem;
+    gap: 0.3rem 0.75rem;
+    font-size: 0.95rem;
 }
 
 .category-name { font-weight: 500; }
 
+.category-share {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
 .category-amount {
+    grid-column: 1 / -1;
     color: var(--ink-muted);
+    font-size: 0.85rem;
     font-variant-numeric: tabular-nums;
 }
 
@@ -186,7 +255,7 @@
     -webkit-appearance: none;
     appearance: none;
     width: 100%;
-    height: 8px;
+    height: 6px;
     border: none;
     border-radius: 999px;
     overflow: hidden;
@@ -198,15 +267,83 @@
 .category-bar::-webkit-progress-value { background: var(--accent); }
 .category-bar::-moz-progress-bar { background: var(--accent); }
 
+/* The first row is the top category. */
+.category-row:first-child .category-name {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+.category-row:first-child .category-share { align-self: end; }
+.category-row:first-child .category-bar { height: 12px; }
+.category-row:first-child .category-bar::-webkit-progress-value { background: var(--accent-2); }
+.category-row:first-child .category-bar::-moz-progress-bar { background: var(--accent-2); }
+
 /* ------------------------------------------------------------------ */
 /* Responsive                                                          */
 /* ------------------------------------------------------------------ */
 
 @media (max-width: 900px) {
     .profile-grid { grid-template-columns: minmax(0, 1fr); }
+
+    .profile-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat-main { grid-column: 1 / -1; }
+
+    .stat:not(.stat-main) {
+        padding: 1rem 0 0;
+        border-top: 1px solid var(--ink-muted);
+        border-left: none;
+    }
 }
 
 @media (max-width: 600px) {
-    .profile { padding: 2rem 1rem; }
-    .profile-stats { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+    .profile { padding: 2.5rem 1rem 3rem; }
+    .profile-card { padding: 1.5rem 1rem; }
+
+    .profile-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .profile-avatar {
+        width: 72px;
+        height: 72px;
+        font-size: 1.6rem;
+    }
+
+    .profile-summary {
+        gap: 1.5rem 1rem;
+        padding: 1.75rem 1.25rem;
+    }
+
+    .stat-value { font-size: 1.5rem; }
+
+    .ledger { font-size: 0.9rem; }
+
+    .ledger th,
+    .ledger td { padding-right: 0.65rem; }
+
+    .ledger-year {
+        display: block;
+        font-size: 0.75rem;
+    }
+
+    /* Badges shrink to their icon; the label stays available to screen readers. */
+    .ledger-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .badge {
+        position: relative;
+        padding: 0.45rem;
+        font-size: 0.95rem;
+    }
 }

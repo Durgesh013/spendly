@@ -20,7 +20,7 @@
             </a>
             <div class="nav-links">
                 {% if current_user %}
-                <span class="nav-user" title="{{ current_user.name }}">{{ current_user.name }}</span>
+                <a href="{{ url_for('profile') }}" class="nav-user" title="Your profile: {{ current_user.name }}">{{ current_user.name }}</a>
                 <a href="{{ url_for('logout') }}" class="nav-cta">Sign out</a>
                 {% else %}
                 <a href="{{ url_for('login') }}">Sign in</a>

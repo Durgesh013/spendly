@@ -37,8 +37,8 @@ def test_stylesheet_is_linked_and_served(client, page):
 
 
 def test_user_card(page):
-    # The navbar also shows the name, so match the card's own heading.
-    assert "<h2>Demo User</h2>" in page
+    # The navbar also shows the name, so match the page's own heading.
+    assert '<h1 class="profile-name">Demo User</h1>' in page
     assert ">DU</div>" in page
     assert "demo@spendly.com" in page
     assert "Member since June 2026" in page
@@ -57,6 +57,10 @@ def test_stats(page, label, value):
     )
 
 
+def test_top_category_share(page):
+    assert '<dd class="stat-note">34% of spending</dd>' in page
+
+
 def test_transaction_table(page):
     body = page.split("<tbody>")[1].split("</tbody>")[0]
     rows = body.split("<tr>")[1:]
@@ -64,9 +68,11 @@ def test_transaction_table(page):
     assert len(rows) == len(transactions) == 8
     for row, transaction in zip(rows, transactions):
         category = transaction["category"]
-        assert f">{transaction['date']:%d %b %Y}</time>" in row
-        assert f"<td>{transaction['description']}</td>" in row
-        assert f'class="badge badge-{category.lower()}">{category}</span>' in row
+        date = transaction["date"]
+        assert f'{date:%d %b} <span class="ledger-year">{date.year}</span></time>' in row
+        assert f">{transaction['description']}</td>" in row
+        assert f'class="badge badge-{category.lower()}"><svg' in row
+        assert f'<span class="ledger-label">{category}</span>' in row
         assert f">₹{transaction['amount']:,.2f}</td>" in row
 
 
@@ -77,7 +83,8 @@ def test_category_breakdown(page):
     assert len(rows) == len(categories) == len(percentages)
     for row, category, percentage in zip(rows, categories, percentages):
         assert f">{category['name']}</span>" in row
-        assert f">₹{category['total']:,.2f} · {percentage}%</span>" in row
+        assert f">₹{category['total']:,.2f}</span>" in row
+        assert f">{percentage}%</span>" in row
         assert f'value="{category["total"]}" max="6399.0"' in row
 
 
@@ -86,7 +93,7 @@ def test_navbar_shows_signed_in_user_not_sample_user(client):
     client.post("/register", data={"name": "Asha Rao", **details})
     client.post("/login", data=details)
     page = client.get("/profile").text
-    assert ">Asha Rao</span>" in page
+    assert ">Asha Rao</a>" in page
     assert 'href="/logout"' in page
 
 
