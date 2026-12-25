@@ -20,6 +20,7 @@
             </a>
             <div class="nav-links">
                 {% if current_user %}
+                <a href="{{ url_for('analytics') }}" class="nav-page{% if request.endpoint == 'analytics' %} is-active{% endif %}"{% if request.endpoint == 'analytics' %} aria-current="page"{% endif %}>Analytics</a>
                 <a href="{{ url_for('profile') }}" class="nav-user" title="Your profile: {{ current_user.name }}">{{ current_user.name }}</a>
                 <a href="{{ url_for('logout') }}" class="nav-signout">Sign out</a>
                 {% else %}

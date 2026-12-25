@@ -10,6 +10,10 @@
 {% macro rupees(amount) %}₹{{ "{:,.2f}".format(amount) }}{% endmacro %}
 
 <div class="profile">
+    {% for message in get_flashed_messages(category_filter=["success"]) %}
+    <p class="auth-success" role="status">{{ message }}</p>
+    {% endfor %}
+
     <section class="profile-card profile-user">
         <div class="profile-avatar" aria-hidden="true">{{ user.name.split()[:2]|map('first')|join|upper }}</div>
         <div class="profile-user-details">
@@ -22,7 +26,7 @@
     </section>
 
     <section class="profile-card profile-filter" aria-label="Filter by date">
-        {% for message in get_flashed_messages() %}
+        {% for message in get_flashed_messages(category_filter=["date_filter"]) %}
         <p class="filter-error" role="alert">{{ message }}</p>
         {% endfor %}
         <div class="filter-presets">
@@ -59,8 +63,9 @@
     </dl>
 
     <div class="profile-grid">
-        <section class="profile-card">
+        <section class="profile-card profile-transactions">
             <h2 class="profile-card-title">Recent Transactions</h2>
+            <a href="{{ url_for('add_expense') }}" class="add-expense-link">Add expense</a>
             {% if transactions %}
             {# Rows become grids on phones, which can drop table semantics, so roles are explicit. #}
             <table class="profile-table" role="table">
