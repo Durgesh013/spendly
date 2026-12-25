@@ -21,7 +21,7 @@
             <div class="nav-links">
                 {% if current_user %}
                 <a href="{{ url_for('profile') }}" class="nav-user" title="Your profile: {{ current_user.name }}">{{ current_user.name }}</a>
-                <a href="{{ url_for('logout') }}" class="nav-cta">Sign out</a>
+                <a href="{{ url_for('logout') }}" class="nav-signout">Sign out</a>
                 {% else %}
                 <a href="{{ url_for('login') }}">Sign in</a>
                 <a href="{{ url_for('register') }}" class="nav-cta">Get started</a>

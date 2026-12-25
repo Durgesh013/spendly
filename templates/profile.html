@@ -1,78 +1,59 @@
 {% extends "base.html" %}
 
-{% block title %}Profile — Spendly{% endblock %}
+{% block title %}My Profile — Spendly{% endblock %}
 
 {% block head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
 {% endblock %}
 
 {% block content %}
-{# Icon paths follow Lucide (lucide.dev, ISC licence). Categories use their lowercase name. #}
-{% set icons = {
-    "mail": "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M22 7l-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7",
-    "calendar": "M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M16 2v4 M8 2v4 M3 10h18",
-    "food": "M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2 M7 2v20 M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7",
-    "transport": "M6 3h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M4 11h16 M12 3v8 M8 19l-2 3 M18 22l-2-3 M8 15h.01 M16 15h.01",
-    "bills": "M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z M8 8h8 M8 12h8 M8 16h5",
-    "health": "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27",
-    "entertainment": "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M7 3v18 M17 3v18 M3 12h18 M3 7.5h4 M3 16.5h4 M17 7.5h4 M17 16.5h4",
-    "shopping": "M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z M3 6h18 M16 10a4 4 0 0 1-8 0",
-    "other": "M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z M7.5 7.5h.01",
-} %}
-{% macro icon(name) %}<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ icons.get(name, icons.other) }}"/></svg>{% endmacro %}
 {% macro rupees(amount) %}₹{{ "{:,.2f}".format(amount) }}{% endmacro %}
-{% macro share(amount) %}{{ (amount / stats.total_spent * 100)|round|int }}%{% endmacro %}
 
 <div class="profile">
-    <header class="profile-header">
+    <section class="profile-card profile-user">
         <div class="profile-avatar" aria-hidden="true">{{ user.name.split()[:2]|map('first')|join|upper }}</div>
-        <div class="profile-identity">
-            <p class="profile-eyebrow">Your profile</p>
+        <div class="profile-user-details">
             <h1 class="profile-name">{{ user.name }}</h1>
-            <ul class="profile-meta">
-                <li>{{ icon("mail") }}<span>{{ user.email }}</span></li>
-                <li>{{ icon("calendar") }}<span>Member since {{ user.member_since.strftime('%B %Y') }}</span></li>
-            </ul>
+            <p class="profile-email">{{ user.email }}</p>
+            <p class="profile-since">Member since {{ user.member_since.strftime('%d %b %Y') }}</p>
         </div>
-    </header>
+    </section>
 
-    <dl class="profile-summary">
-        <div class="stat stat-main">
+    <dl class="profile-stats">
+        <div class="profile-card">
             <dt class="stat-label">Total spent</dt>
             <dd class="stat-value">{{ rupees(stats.total_spent) }}</dd>
         </div>
-        <div class="stat">
+        <div class="profile-card">
             <dt class="stat-label">Transactions</dt>
             <dd class="stat-value">{{ stats.transaction_count }}</dd>
         </div>
-        <div class="stat">
+        <div class="profile-card">
             <dt class="stat-label">Top category</dt>
             <dd class="stat-value">{{ stats.top_category }}</dd>
-            {% if categories %}
-            <dd class="stat-note">{{ share(categories[0].total) }} of spending</dd>
-            {% endif %}
         </div>
     </dl>
 
     <div class="profile-grid">
         <section class="profile-card">
-            <h2 class="profile-card-title">Recent transactions</h2>
-            <table class="ledger">
-                <thead>
-                    <tr>
-                        <th scope="col">Date</th>
-                        <th scope="col">Description</th>
-                        <th scope="col"><span class="ledger-label">Category</span></th>
-                        <th scope="col" class="ledger-amount">Amount</th>
+            <h2 class="profile-card-title">Recent Transactions</h2>
+            {# Rows become grids on phones, which can drop table semantics, so roles are explicit. #}
+            <table class="profile-table" role="table">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th scope="col" role="columnheader">Date</th>
+                        <th scope="col" role="columnheader">Description</th>
+                        <th scope="col" role="columnheader">Category</th>
+                        <th scope="col" role="columnheader" class="cell-amount">Amount</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                     {% for transaction in transactions %}
-                    <tr>
-                        <td class="ledger-date"><time datetime="{{ transaction.date.isoformat() }}">{{ transaction.date.strftime('%d %b') }} <span class="ledger-year">{{ transaction.date.year }}</span></time></td>
-                        <td class="ledger-description">{{ transaction.description }}</td>
-                        <td><span class="badge badge-{{ transaction.category|lower }}">{{ icon(transaction.category|lower) }}<span class="ledger-label">{{ transaction.category }}</span></span></td>
-                        <td class="ledger-amount">{{ rupees(transaction.amount) }}</td>
+                    <tr role="row">
+                        <td role="cell" class="cell-date"><time datetime="{{ transaction.date.isoformat() }}">{{ transaction.date.strftime('%d %b %Y') }}</time></td>
+                        <td role="cell" class="cell-description">{{ transaction.description }}</td>
+                        <td role="cell" class="cell-category"><span class="badge badge-{{ transaction.category|lower }}">{{ transaction.category }}</span></td>
+                        <td role="cell" class="cell-amount">{{ rupees(transaction.amount) }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -80,14 +61,14 @@
         </section>
 
         <section class="profile-card">
-            <h2 class="profile-card-title">Where it went</h2>
+            <h2 class="profile-card-title">By Category</h2>
             <ul class="category-list">
                 {% for category in categories %}
                 <li class="category-row">
                     <span class="category-name">{{ category.name }}</span>
-                    <span class="category-share">{{ share(category.total) }}</span>
-                    <progress class="category-bar" value="{{ category.total }}" max="{{ stats.total_spent }}" aria-label="{{ category.name }} share of total spending"></progress>
                     <span class="category-amount">{{ rupees(category.total) }}</span>
+                    {# Relative to the largest category, which comes first. The amount is the accessible value. #}
+                    <progress class="category-bar bar-{{ category.name|lower }}" value="{{ category.total }}" max="{{ categories[0].total }}" aria-hidden="true"></progress>
                 </li>
                 {% endfor %}
             </ul>
