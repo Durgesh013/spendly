@@ -21,6 +21,28 @@
         </div>
     </section>
 
+    <section class="profile-card profile-filter" aria-label="Filter by date">
+        {% for message in get_flashed_messages() %}
+        <p class="filter-error" role="alert">{{ message }}</p>
+        {% endfor %}
+        <div class="filter-presets">
+            {% for preset in presets %}
+            <a href="{{ url_for('profile', date_from=preset.date_from, date_to=preset.date_to) }}" class="filter-preset{% if preset.active %} is-active{% endif %}"{% if preset.active %} aria-current="true"{% endif %}>{{ preset.label }}</a>
+            {% endfor %}
+        </div>
+        <form method="get" action="{{ url_for('profile') }}" class="filter-custom{% if is_custom_range %} is-active{% endif %}" aria-label="Custom date range{% if is_custom_range %} (active){% endif %}">
+            <div class="filter-field">
+                <label for="date_from">From</label>
+                <input type="date" id="date_from" name="date_from" class="form-input" value="{{ date_from or '' }}" required>
+            </div>
+            <div class="filter-field">
+                <label for="date_to">To</label>
+                <input type="date" id="date_to" name="date_to" class="form-input" value="{{ date_to or '' }}" required>
+            </div>
+            <button type="submit" class="btn-primary">Apply</button>
+        </form>
+    </section>
+
     <dl class="profile-stats">
         <div class="profile-card">
             <dt class="stat-label">Total spent</dt>
@@ -62,7 +84,7 @@
                 </tbody>
             </table>
             {% else %}
-            <p class="profile-empty">No transactions yet.</p>
+            <p class="profile-empty">{{ "No transactions in this period." if date_from else "No transactions yet." }}</p>
             {% endif %}
         </section>
 
@@ -81,7 +103,7 @@
                 {% endfor %}
             </ul>
             {% else %}
-            <p class="profile-empty">No spending to break down yet.</p>
+            <p class="profile-empty">{{ "No spending in this period." if date_from else "No spending to break down yet." }}</p>
             {% endif %}
         </section>
     </div>

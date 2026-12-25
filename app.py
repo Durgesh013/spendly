@@ -2,8 +2,10 @@ import os
 import re
 import secrets
 import sqlite3
+from calendar import monthrange
+from datetime import date, datetime
 
-from flask import Flask, redirect, render_template, request, session, url_for
+from flask import Flask, flash, redirect, render_template, request, session, url_for
 
 from database import queries
 from database.db import (
@@ -43,6 +45,59 @@ def _current_user():
     """Return the signed-in user, or None if signed out or since deleted."""
     user_id = session.get("user_id")
     return None if user_id is None else get_user_by_id(user_id)
+
+
+def _parse_date(value):
+    """Return value as a "YYYY-MM-DD" string, or None if it is not a valid date."""
+    try:
+        # strptime accepts "2026-1-5", which must be padded to compare as text.
+        return datetime.strptime(value, "%Y-%m-%d").date().isoformat()
+    except ValueError:
+        return None
+
+
+def _requested_date_range():
+    """Return the requested (date_from, date_to), or (None, None) for all time.
+
+    Flashes an error if the dates are the wrong way round.
+    """
+    date_from = _parse_date(request.args.get("date_from", ""))
+    date_to = _parse_date(request.args.get("date_to", ""))
+    if date_from is None or date_to is None:
+        return None, None
+    if date_from > date_to:
+        flash("Start date must be before end date.")
+        return None, None
+    return date_from, date_to
+
+
+def _months_before(day, months):
+    """Return the same day some months earlier, or that month's last day if shorter."""
+    year, month_index = divmod(day.year * 12 + day.month - 1 - months, 12)
+    month = month_index + 1
+    last_day = monthrange(year, month)[1]
+    return date(year, month, min(day.day, last_day))
+
+
+def _date_presets(today, date_from, date_to):
+    """Return the quick-select ranges, marking the one that is currently applied."""
+    month_start = today.replace(day=1)
+    month_end = today.replace(day=monthrange(today.year, today.month)[1])
+    ranges = [
+        ("This Month", month_start.isoformat(), month_end.isoformat()),
+        ("Last 3 Months", _months_before(today, 3).isoformat(), today.isoformat()),
+        ("Last 6 Months", _months_before(today, 6).isoformat(), today.isoformat()),
+        ("All Time", None, None),
+    ]
+    return [
+        {
+            "label": label,
+            "date_from": start,
+            "date_to": end,
+            "active": (start, end) == (date_from, date_to),
+        }
+        for label, start, end in ranges
+    ]
 
 
 @app.context_processor
@@ -136,14 +191,20 @@ def profile():
     if user is None:
         return redirect(url_for("login"))
 
+    # Date filter
+    date_from, date_to = _requested_date_range()
+    presets = _date_presets(date.today(), date_from, date_to)
+
     # Transaction history
-    transactions = queries.get_recent_transactions(user_id)
+    transactions = queries.get_recent_transactions(
+        user_id, date_from=date_from, date_to=date_to
+    )
 
     # Summary stats
-    stats = queries.get_summary_stats(user_id)
+    stats = queries.get_summary_stats(user_id, date_from, date_to)
 
     # Category breakdown
-    categories = queries.get_category_breakdown(user_id)
+    categories = queries.get_category_breakdown(user_id, date_from, date_to)
 
     return render_template(
         "profile.html",
@@ -151,6 +212,10 @@ def profile():
         stats=stats,
         transactions=transactions,
         categories=categories,
+        date_from=date_from,
+        date_to=date_to,
+        presets=presets,
+        is_custom_range=not any(preset["active"] for preset in presets),
     )
 
 
