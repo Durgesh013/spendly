@@ -9,7 +9,9 @@ from flask import Flask, flash, redirect, render_template, request, session, url
 
 from database import queries
 from database.db import (
+    CATEGORIES,
     authenticate_user,
+    create_expense,
     create_user,
     get_user_by_id,
     init_db,
@@ -19,6 +21,9 @@ from database.db import (
 # Domain labels exclude dots so matching stays linear on hostile input.
 EMAIL_PATTERN = re.compile(r"[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+")
 MIN_PASSWORD_LENGTH = 8
+# ASCII digits only. The lookahead needs a non-zero digit, ruling out 0 and 0.00.
+AMOUNT_PATTERN = re.compile(r"(?=.*[1-9])[0-9]{0,8}(?:\.[0-9]{1,2})?")
+MAX_DESCRIPTION_LENGTH = 200
 
 app = Flask(__name__)
 # Without SECRET_KEY set, every restart signs all users out.
@@ -56,6 +61,22 @@ def _parse_date(value):
         return None
 
 
+def _expense_error(amount, category, expense_date, description):
+    """Return the first validation error message, or None if all is valid."""
+    if not AMOUNT_PATTERN.fullmatch(amount):
+        return (
+            "Please enter an amount between ₹0.01 and ₹99,999,999.99, "
+            "with up to 2 decimal places."
+        )
+    if category not in CATEGORIES:
+        return "Please choose a category."
+    if _parse_date(expense_date) is None:
+        return "Please enter a valid date."
+    if len(description) > MAX_DESCRIPTION_LENGTH:
+        return f"Description must be {MAX_DESCRIPTION_LENGTH} characters or fewer."
+    return None
+
+
 def _requested_date_range():
     """Return the requested (date_from, date_to), or (None, None) for all time.
 
@@ -66,7 +87,7 @@ def _requested_date_range():
     if date_from is None or date_to is None:
         return None, None
     if date_from > date_to:
-        flash("Start date must be before end date.")
+        flash("Start date must be before end date.", "date_filter")
         return None, None
     return date_from, date_to
 
@@ -219,6 +240,42 @@ def profile():
     )
 
 
+@app.route("/expenses/add", methods=["GET", "POST"])
+def add_expense():
+    user = _current_user()
+    if user is None:
+        return redirect(url_for("login"))
+
+    if request.method != "POST":
+        form = {"date": date.today().isoformat()}
+        return render_template("add_expense.html", form=form, categories=CATEGORIES)
+
+    form = {
+        "amount": request.form.get("amount", "").strip(),
+        # Not trimmed: it must match a category exactly.
+        "category": request.form.get("category", ""),
+        "date": request.form.get("date", "").strip(),
+        "description": request.form.get("description", "").strip(),
+    }
+    error = _expense_error(
+        form["amount"], form["category"], form["date"], form["description"]
+    )
+    if error:
+        return render_template(
+            "add_expense.html", error=error, form=form, categories=CATEGORIES
+        ), 400
+
+    create_expense(
+        user["id"],
+        float(form["amount"]),
+        form["category"],
+        _parse_date(form["date"]),
+        form["description"] or None,
+    )
+    flash("Expense added.", "success")
+    return redirect(url_for("profile"))
+
+
 @app.route("/analytics")
 def analytics():
     if _current_user() is None:
@@ -239,11 +296,6 @@ def privacy():
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-@app.route("/expenses/add")
-def add_expense():
-    return "Add expense — coming in Step 7"
-
 
 @app.route("/expenses/<int:id>/edit")
 def edit_expense(id):

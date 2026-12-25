@@ -10,6 +10,17 @@ DB_PATH = Path(__file__).resolve().parent.parent / "expense_tracker.db"
 # Checked when an email is unknown, so login takes as long as for a real user.
 DUMMY_PASSWORD_HASH = generate_password_hash("dummy")
 
+# Each needs matching badge and bar colours in profile.css.
+CATEGORIES = (
+    "Food",
+    "Transport",
+    "Bills",
+    "Health",
+    "Entertainment",
+    "Shopping",
+    "Other",
+)
+
 # (day of month, category, amount, description)
 # Days stay <= 28 so they are valid in every month.
 SAMPLE_EXPENSES = [
@@ -120,3 +131,17 @@ def get_user_by_id(user_id):
         return conn.execute(
             "SELECT id, name, email FROM users WHERE id = ?", (user_id,)
         ).fetchone()
+
+
+def create_expense(user_id, amount, category, expense_date, description):
+    """Insert an expense and return the new id.
+
+    Pass already validated values: expense_date as "YYYY-MM-DD", and
+    description as None if there is none.
+    """
+    with closing(get_db()) as conn, conn:
+        return conn.execute(
+            "INSERT INTO expenses (user_id, amount, category, date, description) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (user_id, amount, category, expense_date, description),
+        ).lastrowid
