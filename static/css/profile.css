@@ -82,6 +82,87 @@
 .profile-since { font-size: 0.85rem; }
 
 /* ------------------------------------------------------------------ */
+/* Date filter                                                         */
+/* ------------------------------------------------------------------ */
+
+.profile-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    padding: 1.25rem 2rem;
+}
+
+.filter-error {
+    flex-basis: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--danger);
+    border-radius: var(--radius-sm);
+    background: var(--danger-light);
+    color: var(--danger);
+    font-size: 0.875rem;
+}
+
+.filter-presets,
+.filter-custom,
+.filter-field {
+    display: flex;
+    align-items: center;
+}
+
+.filter-presets { flex-wrap: wrap; gap: 0.5rem; }
+.filter-custom { flex-wrap: wrap; gap: 0.75rem; }
+.filter-field { gap: 0.5rem; }
+
+.filter-preset {
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--ink-soft);
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.filter-preset:hover { border-color: var(--ink); color: var(--ink); }
+
+.filter-preset:focus-visible,
+.filter-custom .btn-primary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.filter-preset.is-active {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--paper);
+}
+
+.filter-field label {
+    color: var(--ink-muted);
+    font-size: 0.85rem;
+}
+
+/* .form-input is full width by default. */
+.filter-custom .form-input {
+    width: auto;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.875rem;
+}
+
+.filter-custom.is-active .form-input {
+    border-color: var(--accent);
+    background: var(--accent-light);
+}
+
+.filter-custom .form-input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.filter-custom .btn-primary { padding: 0.45rem 1.1rem; }
+
+/* ------------------------------------------------------------------ */
 /* Stats                                                               */
 /* ------------------------------------------------------------------ */
 
@@ -241,6 +322,10 @@
     .profile-grid { gap: 1rem; }
     .profile-card { padding: 1.25rem; }
     .profile-user { gap: 1rem; }
+
+    .filter-custom { flex-direction: column; align-items: stretch; width: 100%; }
+    .filter-field label { width: 3rem; }
+    .filter-custom .form-input { flex: 1; min-width: 0; }
 
     .profile-stats { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
     .profile-stats .profile-card { padding: 1rem 1.25rem; }

@@ -1,8 +1,22 @@
-"""Read-only queries behind the profile page."""
+"""Read-only queries behind the profile page.
+
+The expense queries take an optional date range: date_from and date_to are
+inclusive "YYYY-MM-DD" strings, and apply only when both are given.
+"""
 from contextlib import closing
 from datetime import date
 
 from database.db import get_db
+
+
+def _date_filter(date_from, date_to):
+    """Return an SQL condition for the range, and its parameters.
+
+    The SQL is always a fixed string: dates are only ever passed as parameters.
+    """
+    if date_from and date_to:
+        return " AND date BETWEEN ? AND ? ", (date_from, date_to)
+    return "", ()
 
 
 # ------------------------------------------------------------------ #
@@ -34,17 +48,18 @@ def get_user_by_id(user_id):
 # Transaction history                                                 #
 # ------------------------------------------------------------------ #
 
-def get_recent_transactions(user_id, limit=10):
+def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
     """Return the user's latest expenses as a list of dicts, newest first.
 
     Each has date (a datetime.date), description (may be None), category and
     amount.
     """
+    condition, bounds = _date_filter(date_from, date_to)
     with closing(get_db()) as conn:
         rows = conn.execute(
             "SELECT date, description, category, amount FROM expenses "
-            "WHERE user_id = ? ORDER BY date DESC, id DESC LIMIT ?",
-            (user_id, limit),
+            "WHERE user_id = ?" + condition + " ORDER BY date DESC, id DESC LIMIT ?",
+            (user_id, *bounds, limit),
         ).fetchall()
 
     return [
@@ -62,12 +77,13 @@ def get_recent_transactions(user_id, limit=10):
 # Summary stats                                                       #
 # ------------------------------------------------------------------ #
 
-def get_summary_stats(user_id):
+def get_summary_stats(user_id, date_from=None, date_to=None):
     """Return total_spent, transaction_count and top_category for the user.
 
     top_category is the category with the largest total (ties go to the first
-    by name), or "—" if the user has no expenses.
+    by name), or "—" if there are no expenses.
     """
+    condition, bounds = _date_filter(date_from, date_to)
     with closing(get_db()) as conn:
         row = conn.execute(
             """
@@ -77,15 +93,14 @@ def get_summary_stats(user_id):
                 (
                     SELECT category
                     FROM expenses
-                    WHERE user_id = ?
+                    WHERE user_id = ?""" + condition + """
                     GROUP BY category
                     ORDER BY SUM(amount) DESC, category
                     LIMIT 1
                 ) AS top_category
             FROM expenses
-            WHERE user_id = ?
-            """,
-            (user_id, user_id),
+            WHERE user_id = ?""" + condition,
+            (user_id, *bounds, user_id, *bounds),
         ).fetchone()
 
     return {
@@ -99,17 +114,19 @@ def get_summary_stats(user_id):
 # Category breakdown                                                  #
 # ------------------------------------------------------------------ #
 
-def get_category_breakdown(user_id):
+def get_category_breakdown(user_id, date_from=None, date_to=None):
     """Return the user's spending per category, largest first.
 
     Each item has name, amount and pct, an integer share of total spending.
     The pct values sum to 100, or are all 0 if the total is zero.
     """
+    condition, bounds = _date_filter(date_from, date_to)
     with closing(get_db()) as conn:
         rows = conn.execute(
             "SELECT category, SUM(amount) AS total FROM expenses "
-            "WHERE user_id = ? GROUP BY category ORDER BY total DESC, category ASC",
-            (user_id,),
+            "WHERE user_id = ?" + condition + " GROUP BY category "
+            "ORDER BY total DESC, category ASC",
+            (user_id, *bounds),
         ).fetchall()
 
     grand_total = sum(row["total"] for row in rows)
