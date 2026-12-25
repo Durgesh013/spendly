@@ -1,0 +1,163 @@
+/* ------------------------------------------------------------------ */
+/* Layout                                                              */
+/* ------------------------------------------------------------------ */
+
+/* Colours from the Figma design. It is drawn at 2x, so sizes are halved. */
+.analytics {
+    --analytics-tile-start: #35534a;
+    --analytics-tile-end: #203a32;
+    --analytics-badge-start: #39534c;
+    --analytics-badge-end: #456057;
+    --analytics-on-green: #fcfffd;
+    --analytics-title: #283632;
+    --analytics-text: #404444;
+    --analytics-note: #929695;
+    --analytics-dot-1: #838c8a;
+    --analytics-dot-2: #99a2a0;
+    --analytics-dot-3: #a6b0ad;
+    --analytics-arc-dark: #efefef;
+    --analytics-arc-light: #fafafa;
+    --analytics-shadow: rgba(26, 41, 36, 0.1);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 60px - 100px);
+    padding: 3rem 2rem;
+}
+
+.analytics-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: 100%;
+    max-width: 500px;
+    padding: 39px 2rem;
+    background: var(--paper-card);
+    border-radius: 24px;
+    box-shadow: 0 5px 12.5px var(--analytics-shadow);
+    text-align: center;
+}
+
+/* Quarter circles in the top-right and bottom-left corners. */
+.analytics-card::before,
+.analytics-card::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 158px;
+    height: 158px;
+    border-radius: 50%;
+}
+
+.analytics-card::before {
+    top: -79px;
+    right: -79px;
+    background: linear-gradient(var(--analytics-arc-dark), var(--analytics-arc-light));
+}
+
+.analytics-card::after {
+    bottom: -79px;
+    left: -79px;
+    background: linear-gradient(var(--analytics-arc-light), var(--analytics-arc-dark));
+}
+
+/* ------------------------------------------------------------------ */
+/* Content                                                             */
+/* ------------------------------------------------------------------ */
+
+.analytics-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 94px;
+    height: 94px;
+    margin: 0 auto 31px;
+    border-radius: 15.5px;
+    background: linear-gradient(135deg, var(--analytics-tile-start), var(--analytics-tile-end));
+    box-shadow: 0 1.5px 4px var(--analytics-shadow), 0 7px 17px var(--analytics-shadow);
+}
+
+.analytics-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 140px;
+    height: 39px;
+    margin: 0 auto 20px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--analytics-badge-start), var(--analytics-badge-end));
+    box-shadow: 0 3px 6px var(--analytics-shadow);
+    color: var(--analytics-on-green);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 1.35px;
+    text-transform: uppercase;
+}
+
+.analytics-title {
+    margin-bottom: 1rem;
+    color: var(--analytics-title);
+    font-family: var(--font-body);
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 35px;
+    letter-spacing: -0.375px;
+}
+
+.analytics-text {
+    max-width: 364px;
+    margin: 0 auto 30px;
+    color: var(--analytics-text);
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.analytics-note {
+    color: var(--analytics-note);
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 16.5px;
+    letter-spacing: 0.21px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Loading dots                                                        */
+/* ------------------------------------------------------------------ */
+
+.analytics-dots {
+    display: flex;
+    justify-content: center;
+    gap: 7.5px;
+    margin-bottom: 15px;
+}
+
+/* Each dot starts 0.24s after the one before it. */
+.analytics-dots span {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    animation: analytics-dot 1s ease-in-out infinite backwards;
+}
+
+.analytics-dots span:nth-child(1) { background: var(--analytics-dot-1); }
+.analytics-dots span:nth-child(2) { background: var(--analytics-dot-2); animation-delay: 0.24s; }
+.analytics-dots span:nth-child(3) { background: var(--analytics-dot-3); animation-delay: 0.48s; }
+
+@keyframes analytics-dot {
+    0%, 48%, 100% { opacity: 0.53; }
+    19% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .analytics-dots span { animation: none; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive                                                          */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 600px) {
+    .analytics { padding: 2rem 1rem; }
+    .analytics-card { padding: 39px 1.5rem; }
+}
