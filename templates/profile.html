@@ -15,7 +15,9 @@
         <div class="profile-user-details">
             <h1 class="profile-name">{{ user.name }}</h1>
             <p class="profile-email">{{ user.email }}</p>
-            <p class="profile-since">Member since {{ user.member_since.strftime('%d %b %Y') }}</p>
+            {% if user.member_since %}
+            <p class="profile-since">Member since {{ user.member_since }}</p>
+            {% endif %}
         </div>
     </section>
 
@@ -37,6 +39,7 @@
     <div class="profile-grid">
         <section class="profile-card">
             <h2 class="profile-card-title">Recent Transactions</h2>
+            {% if transactions %}
             {# Rows become grids on phones, which can drop table semantics, so roles are explicit. #}
             <table class="profile-table" role="table">
                 <thead role="rowgroup">
@@ -51,27 +54,35 @@
                     {% for transaction in transactions %}
                     <tr role="row">
                         <td role="cell" class="cell-date"><time datetime="{{ transaction.date.isoformat() }}">{{ transaction.date.strftime('%d %b %Y') }}</time></td>
-                        <td role="cell" class="cell-description">{{ transaction.description }}</td>
+                        <td role="cell" class="cell-description">{{ transaction.description or "—" }}</td>
                         <td role="cell" class="cell-category"><span class="badge badge-{{ transaction.category|lower }}">{{ transaction.category }}</span></td>
                         <td role="cell" class="cell-amount">{{ rupees(transaction.amount) }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
             </table>
+            {% else %}
+            <p class="profile-empty">No transactions yet.</p>
+            {% endif %}
         </section>
 
         <section class="profile-card">
             <h2 class="profile-card-title">By Category</h2>
+            {% if categories %}
             <ul class="category-list">
                 {% for category in categories %}
                 <li class="category-row">
                     <span class="category-name">{{ category.name }}</span>
-                    <span class="category-amount">{{ rupees(category.total) }}</span>
+                    <span class="category-amount">{{ rupees(category.amount) }}</span>
+                    <span class="category-pct">{{ category.pct }}%</span>
                     {# Relative to the largest category, which comes first. The amount is the accessible value. #}
-                    <progress class="category-bar bar-{{ category.name|lower }}" value="{{ category.total }}" max="{{ categories[0].total }}" aria-hidden="true"></progress>
+                    <progress class="category-bar bar-{{ category.name|lower }}" value="{{ category.amount }}" max="{{ categories[0].amount }}" aria-hidden="true"></progress>
                 </li>
                 {% endfor %}
             </ul>
+            {% else %}
+            <p class="profile-empty">No spending to break down yet.</p>
+            {% endif %}
         </section>
     </div>
 </div>

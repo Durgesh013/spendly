@@ -2,14 +2,13 @@ import os
 import re
 import secrets
 import sqlite3
-from datetime import date
 
 from flask import Flask, redirect, render_template, request, session, url_for
 
+from database import queries
 from database.db import (
     authenticate_user,
     create_user,
-    get_db,
     get_user_by_id,
     init_db,
     seed_db,
@@ -18,81 +17,6 @@ from database.db import (
 # Domain labels exclude dots so matching stays linear on hostile input.
 EMAIL_PATTERN = re.compile(r"[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+")
 MIN_PASSWORD_LENGTH = 8
-
-# Static placeholder for Step 4; Step 5 replaces it with real data.
-SAMPLE_PROFILE = {
-    "user": {
-        "name": "Demo User",
-        "email": "demo@spendly.com",
-        "member_since": date(2026, 6, 15),
-    },
-    "stats": {
-        "total_spent": 6399.0,
-        "transaction_count": 8,
-        "top_category": "Shopping",
-    },
-    # Newest first.
-    "transactions": [
-        {
-            "date": date(2026, 11, 27),
-            "description": "Dinner out",
-            "category": "Food",
-            "amount": 380.0,
-        },
-        {
-            "date": date(2026, 11, 23),
-            "description": "Birthday gift",
-            "category": "Other",
-            "amount": 300.0,
-        },
-        {
-            "date": date(2026, 11, 19),
-            "description": "New shoes",
-            "category": "Shopping",
-            "amount": 2200.0,
-        },
-        {
-            "date": date(2026, 11, 15),
-            "description": "Movie night",
-            "category": "Entertainment",
-            "amount": 499.0,
-        },
-        {
-            "date": date(2026, 11, 12),
-            "description": "Pharmacy",
-            "category": "Health",
-            "amount": 650.0,
-        },
-        {
-            "date": date(2026, 11, 8),
-            "description": "Electricity bill",
-            "category": "Bills",
-            "amount": 1800.0,
-        },
-        {
-            "date": date(2026, 11, 5),
-            "description": "Metro card recharge",
-            "category": "Transport",
-            "amount": 120.0,
-        },
-        {
-            "date": date(2026, 11, 2),
-            "description": "Groceries",
-            "category": "Food",
-            "amount": 450.0,
-        },
-    ],
-    # Largest total first.
-    "categories": [
-        {"name": "Shopping", "total": 2200.0},
-        {"name": "Bills", "total": 1800.0},
-        {"name": "Food", "total": 830.0},
-        {"name": "Health", "total": 650.0},
-        {"name": "Entertainment", "total": 499.0},
-        {"name": "Other", "total": 300.0},
-        {"name": "Transport", "total": 120.0},
-    ],
-}
 
 app = Flask(__name__)
 # Without SECRET_KEY set, every restart signs all users out.
@@ -206,9 +130,28 @@ def logout():
 
 @app.route("/profile")
 def profile():
-    if not session.get("user_id"):
+    user_id = session.get("user_id")
+    # None if signed out, or if the account has since been deleted.
+    user = queries.get_user_by_id(user_id)
+    if user is None:
         return redirect(url_for("login"))
-    return render_template("profile.html", **SAMPLE_PROFILE)
+
+    # Transaction history
+    transactions = queries.get_recent_transactions(user_id)
+
+    # Summary stats
+    stats = queries.get_summary_stats(user_id)
+
+    # Category breakdown
+    categories = queries.get_category_breakdown(user_id)
+
+    return render_template(
+        "profile.html",
+        user=user,
+        stats=stats,
+        transactions=transactions,
+        categories=categories,
+    )
 
 
 @app.route("/terms")

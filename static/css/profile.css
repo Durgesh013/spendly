@@ -110,6 +110,12 @@
     overflow-wrap: anywhere;
 }
 
+.profile-empty {
+    margin-top: 1.25rem;
+    color: var(--ink-muted);
+    font-size: 0.95rem;
+}
+
 /* ------------------------------------------------------------------ */
 /* Transactions                                                        */
 /* ------------------------------------------------------------------ */
@@ -188,14 +194,21 @@
 
 .category-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     gap: 0.4rem 0.75rem;
     font-size: 0.9rem;
 }
 
-.category-amount {
+.category-amount,
+.category-pct {
     color: var(--ink-muted);
     font-variant-numeric: tabular-nums;
+}
+
+/* Wide enough for "100%", so amounts line up across rows. */
+.category-pct {
+    min-width: 2.75rem;
+    text-align: right;
 }
 
 .category-bar {
