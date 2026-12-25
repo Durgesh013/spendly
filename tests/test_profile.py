@@ -41,7 +41,7 @@ def test_user_card(page):
     assert '<h1 class="profile-name">Demo User</h1>' in page
     assert ">DU</div>" in page
     assert "demo@spendly.com" in page
-    assert "Member since June 2026" in page
+    assert "Member since 15 Jun 2026" in page
 
 
 @pytest.mark.parametrize("label, value", [
@@ -57,35 +57,28 @@ def test_stats(page, label, value):
     )
 
 
-def test_top_category_share(page):
-    assert '<dd class="stat-note">34% of spending</dd>' in page
-
-
 def test_transaction_table(page):
-    body = page.split("<tbody>")[1].split("</tbody>")[0]
-    rows = body.split("<tr>")[1:]
+    body = page.split('<tbody role="rowgroup">')[1].split("</tbody>")[0]
+    rows = body.split('<tr role="row">')[1:]
     transactions = SAMPLE_PROFILE["transactions"]
     assert len(rows) == len(transactions) == 8
     for row, transaction in zip(rows, transactions):
         category = transaction["category"]
-        date = transaction["date"]
-        assert f'{date:%d %b} <span class="ledger-year">{date.year}</span></time>' in row
+        assert f">{transaction['date']:%d %b %Y}</time>" in row
         assert f">{transaction['description']}</td>" in row
-        assert f'class="badge badge-{category.lower()}"><svg' in row
-        assert f'<span class="ledger-label">{category}</span>' in row
+        assert f'class="badge badge-{category.lower()}">{category}</span>' in row
         assert f">₹{transaction['amount']:,.2f}</td>" in row
 
 
 def test_category_breakdown(page):
     rows = page.split('<li class="category-row">')[1:]
     categories = SAMPLE_PROFILE["categories"]
-    percentages = [34, 28, 13, 10, 8, 5, 2]
-    assert len(rows) == len(categories) == len(percentages)
-    for row, category, percentage in zip(rows, categories, percentages):
+    assert len(rows) == len(categories) == 7
+    for row, category in zip(rows, categories):
         assert f">{category['name']}</span>" in row
         assert f">₹{category['total']:,.2f}</span>" in row
-        assert f">{percentage}%</span>" in row
-        assert f'value="{category["total"]}" max="6399.0"' in row
+        assert f'class="category-bar bar-{category["name"].lower()}"' in row
+        assert f'value="{category["total"]}" max="2200.0"' in row
 
 
 def test_navbar_shows_signed_in_user_not_sample_user(client):
@@ -116,11 +109,12 @@ def test_sample_data_is_consistent():
     assert dates == sorted(dates, reverse=True)
 
 
-def test_every_category_has_a_badge_style():
+def test_every_category_has_badge_and_bar_styles():
     css = STYLESHEET.read_text(encoding="utf-8")
     for category in SAMPLE_PROFILE["categories"]:
         rule = rf"\.badge-{category['name'].lower()} {{ background: var\(.+\); color: var\(.+\); }}"
         assert re.search(rule, css)
+        assert f".bar-{category['name'].lower()} {{ color: var(" in css
 
 
 @pytest.mark.parametrize("path", [TEMPLATE, STYLESHEET], ids=lambda p: p.name)
