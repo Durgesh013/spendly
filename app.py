@@ -139,6 +139,7 @@ def prevent_auth_page_caching(response):
 # Routes                                                              #
 # ------------------------------------------------------------------ #
 
+
 @app.route("/")
 def landing():
     return render_template("landing.html")
@@ -158,17 +159,19 @@ def register():
 
     error = _registration_error(name, email, password)
     if error:
-        return render_template(
-            "register.html", error=error, name=name, email=email
-        ), 400
+        return (
+            render_template("register.html", error=error, name=name, email=email),
+            400,
+        )
 
     try:
         create_user(name, email, password)
     except sqlite3.IntegrityError:
         error = "This email is already registered. Please sign in instead."
-        return render_template(
-            "register.html", error=error, name=name, email=email
-        ), 409
+        return (
+            render_template("register.html", error=error, name=name, email=email),
+            409,
+        )
 
     return redirect(url_for("login", registered=1))
 
@@ -261,9 +264,12 @@ def add_expense():
         form["amount"], form["category"], form["date"], form["description"]
     )
     if error:
-        return render_template(
-            "add_expense.html", error=error, form=form, categories=CATEGORIES
-        ), 400
+        return (
+            render_template(
+                "add_expense.html", error=error, form=form, categories=CATEGORIES
+            ),
+            400,
+        )
 
     create_expense(
         user["id"],
@@ -296,6 +302,7 @@ def privacy():
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
+
 
 @app.route("/expenses/<int:id>/edit")
 def edit_expense(id):

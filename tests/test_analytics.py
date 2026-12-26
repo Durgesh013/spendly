@@ -2,7 +2,9 @@ import re
 
 import pytest
 
-ACTIVE_LINK = r'<a href="/analytics" class="nav-page is-active" aria-current="page">Analytics</a>'
+ACTIVE_LINK = (
+    r'<a href="/analytics" class="nav-page is-active" aria-current="page">Analytics</a>'
+)
 INACTIVE_LINK = r'<a href="/analytics" class="nav-page">Analytics</a>'
 
 

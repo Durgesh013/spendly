@@ -20,7 +20,9 @@ CATEGORY_ERROR = "Please choose a category."
 DATE_ERROR = "Please enter a valid date."
 DESCRIPTION_ERROR = "Description must be 200 characters or fewer."
 SUCCESS = '<p class="auth-success" role="status">Expense added.</p>'
-RANGE_ERROR = '<p class="filter-error" role="alert">Start date must be before end date.</p>'
+RANGE_ERROR = (
+    '<p class="filter-error" role="alert">Start date must be before end date.</p>'
+)
 
 
 @pytest.fixture
@@ -77,6 +79,7 @@ def assert_rejected(client, message, **changes):
 # Access                                                              #
 # ------------------------------------------------------------------ #
 
+
 @pytest.mark.parametrize("user_id", [None, 999999], ids=["signed out", "deleted"])
 @pytest.mark.parametrize("method", ["GET", "POST"])
 def test_login_is_required(client, method, user_id):
@@ -92,6 +95,7 @@ def test_login_is_required(client, method, user_id):
 # ------------------------------------------------------------------ #
 # Form                                                                #
 # ------------------------------------------------------------------ #
+
 
 def test_form_defaults_to_today(asha_client):
     response = asha_client.get("/expenses/add")
@@ -122,6 +126,7 @@ def test_form_has_no_inline_styles_or_hex_colours(asha_client):
 # ------------------------------------------------------------------ #
 # Saving                                                              #
 # ------------------------------------------------------------------ #
+
 
 def test_valid_expense_is_saved(asha_client, asha_id):
     response = add(asha_client)
@@ -169,6 +174,7 @@ def test_other_users_never_see_the_expense(asha_client):
 # Validation                                                          #
 # ------------------------------------------------------------------ #
 
+
 @pytest.mark.parametrize(
     "amount, saved",
     [
@@ -188,8 +194,25 @@ def test_accepted_amounts(asha_client, asha_id, amount, saved):
 @pytest.mark.parametrize(
     "amount",
     [
-        None, "", "  ", "0", "0.00", "-5", "+5", "abc", "nan", "inf", "1e5", "10.555",
-        "100000000", "1,000", "5.", ".", "1 0", "१२", "１２",
+        None,
+        "",
+        "  ",
+        "0",
+        "0.00",
+        "-5",
+        "+5",
+        "abc",
+        "nan",
+        "inf",
+        "1e5",
+        "10.555",
+        "100000000",
+        "1,000",
+        "5.",
+        ".",
+        "1 0",
+        "१२",
+        "１２",
     ],
 )
 def test_rejected_amounts(asha_client, amount):
@@ -236,8 +259,12 @@ def test_blank_description_is_stored_as_null(asha_client, asha_id, description):
 
 def test_first_error_wins(asha_client):
     assert_rejected(
-        asha_client, AMOUNT_ERROR,
-        amount="0", category="", date="", description="x" * 201,
+        asha_client,
+        AMOUNT_ERROR,
+        amount="0",
+        category="",
+        date="",
+        description="x" * 201,
     )
 
 
@@ -265,6 +292,7 @@ def test_description_is_escaped(asha_client):
 # ------------------------------------------------------------------ #
 # Profile page                                                        #
 # ------------------------------------------------------------------ #
+
 
 def test_profile_links_to_the_form(asha_client):
     link = '<a href="/expenses/add" class="add-expense-link">Add expense</a>'

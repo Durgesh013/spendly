@@ -1,4 +1,5 @@
 """The profile page's markup and styles, using the seeded demo user."""
+
 import re
 from datetime import date
 from pathlib import Path
@@ -45,11 +46,14 @@ def test_user_card(page):
     assert "demo@spendly.com" in page
 
 
-@pytest.mark.parametrize("label, value", [
-    ("Total spent", "₹6,399.00"),
-    ("Transactions", "8"),
-    ("Top category", "Shopping"),
-])
+@pytest.mark.parametrize(
+    "label, value",
+    [
+        ("Total spent", "₹6,399.00"),
+        ("Transactions", "8"),
+        ("Top category", "Shopping"),
+    ],
+)
 def test_stats(page, label, value):
     assert re.search(
         rf'<dt class="stat-label">{label}</dt>\s*'

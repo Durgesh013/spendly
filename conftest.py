@@ -3,6 +3,7 @@
 Importing app runs init_db() and seed_db(), so DB_PATH is redirected here,
 before pytest collects any test module that could import it.
 """
+
 import tempfile
 from pathlib import Path
 

@@ -1,4 +1,5 @@
 """The date filter on GET /profile, and the queries behind it."""
+
 import re
 from contextlib import closing
 from datetime import date, timedelta
@@ -83,9 +84,14 @@ def preset_links(page):
 # Queries                                                             #
 # ------------------------------------------------------------------ #
 
+
 def test_transactions_in_range_include_both_ends(asha_id):
     transactions = queries.get_recent_transactions(asha_id, **JANUARY)
-    assert [t["description"] for t in transactions] == ["Dinner", "Water bill", "Breakfast"]
+    assert [t["description"] for t in transactions] == [
+        "Dinner",
+        "Water bill",
+        "Breakfast",
+    ]
 
 
 def test_limit_applies_within_range(asha_id):
@@ -125,15 +131,21 @@ def test_queries_with_empty_range(asha_id):
     }
 
 
-@pytest.mark.parametrize("bounds", [
-    {"date_from": "2026-01-01"},
-    {"date_to": "2026-01-31"},
-])
-@pytest.mark.parametrize("query", [
-    queries.get_recent_transactions,
-    queries.get_summary_stats,
-    queries.get_category_breakdown,
-])
+@pytest.mark.parametrize(
+    "bounds",
+    [
+        {"date_from": "2026-01-01"},
+        {"date_to": "2026-01-31"},
+    ],
+)
+@pytest.mark.parametrize(
+    "query",
+    [
+        queries.get_recent_transactions,
+        queries.get_summary_stats,
+        queries.get_category_breakdown,
+    ],
+)
 def test_one_bound_alone_does_not_filter(asha_id, query, bounds):
     assert query(asha_id, **bounds) == query(asha_id)
 
@@ -155,34 +167,47 @@ def test_filtered_queries_exclude_other_users(asha_id):
 # Preset dates                                                        #
 # ------------------------------------------------------------------ #
 
-@pytest.mark.parametrize("day, months, expected", [
-    (date(2026, 8, 15), 3, date(2026, 5, 15)),
-    (date(2026, 5, 31), 3, date(2026, 2, 28)),
-    (date(2024, 5, 31), 3, date(2024, 2, 29)),
-    (date(2026, 1, 15), 3, date(2025, 10, 15)),
-    (date(2026, 3, 31), 6, date(2025, 9, 30)),
-    (date(2026, 12, 25), 6, date(2026, 6, 25)),
-])
+
+@pytest.mark.parametrize(
+    "day, months, expected",
+    [
+        (date(2026, 8, 15), 3, date(2026, 5, 15)),
+        (date(2026, 5, 31), 3, date(2026, 2, 28)),
+        (date(2024, 5, 31), 3, date(2024, 2, 29)),
+        (date(2026, 1, 15), 3, date(2025, 10, 15)),
+        (date(2026, 3, 31), 6, date(2025, 9, 30)),
+        (date(2026, 12, 25), 6, date(2026, 6, 25)),
+    ],
+)
 def test_months_before(app, day, months, expected):
     from app import _months_before
 
     assert _months_before(day, months) == expected
 
 
-@pytest.mark.parametrize("today, expected", [
-    (date(2026, 12, 25), [
-        ("This Month", "2026-12-01", "2026-12-31"),
-        ("Last 3 Months", "2026-09-25", "2026-12-25"),
-        ("Last 6 Months", "2026-06-25", "2026-12-25"),
-        ("All Time", None, None),
-    ]),
-    (date(2024, 2, 29), [
-        ("This Month", "2024-02-01", "2024-02-29"),
-        ("Last 3 Months", "2023-11-29", "2024-02-29"),
-        ("Last 6 Months", "2023-08-29", "2024-02-29"),
-        ("All Time", None, None),
-    ]),
-])
+@pytest.mark.parametrize(
+    "today, expected",
+    [
+        (
+            date(2026, 12, 25),
+            [
+                ("This Month", "2026-12-01", "2026-12-31"),
+                ("Last 3 Months", "2026-09-25", "2026-12-25"),
+                ("Last 6 Months", "2026-06-25", "2026-12-25"),
+                ("All Time", None, None),
+            ],
+        ),
+        (
+            date(2024, 2, 29),
+            [
+                ("This Month", "2024-02-01", "2024-02-29"),
+                ("Last 3 Months", "2023-11-29", "2024-02-29"),
+                ("Last 6 Months", "2023-08-29", "2024-02-29"),
+                ("All Time", None, None),
+            ],
+        ),
+    ],
+)
 def test_preset_ranges(app, today, expected):
     from app import _date_presets
 
@@ -194,6 +219,7 @@ def test_preset_ranges(app, today, expected):
 # ------------------------------------------------------------------ #
 # GET /profile                                                        #
 # ------------------------------------------------------------------ #
+
 
 def test_page_without_parameters_is_unfiltered(asha_client):
     page = get_page(asha_client)
@@ -221,14 +247,17 @@ def test_unpadded_dates_are_normalised(asha_client):
     assert 'value="2026-01-31"' in page
 
 
-@pytest.mark.parametrize("params", [
-    {"date_from": "2026-01-01"},
-    {"date_to": "2026-01-31"},
-    {"date_from": "", "date_to": ""},
-    {"date_from": "not-a-date", "date_to": "2026-01-31"},
-    {"date_from": "2026-01-01", "date_to": "2026-02-30"},
-    {"date_from": "2026-01-01' OR '1'='1", "date_to": "2026-01-31"},
-])
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"date_from": "2026-01-01"},
+        {"date_to": "2026-01-31"},
+        {"date_from": "", "date_to": ""},
+        {"date_from": "not-a-date", "date_to": "2026-01-31"},
+        {"date_from": "2026-01-01", "date_to": "2026-02-30"},
+        {"date_from": "2026-01-01' OR '1'='1", "date_to": "2026-01-31"},
+    ],
+)
 def test_missing_or_malformed_dates_are_ignored(asha_client, params):
     page = get_page(asha_client, **params)
     assert_unfiltered(page)
@@ -264,7 +293,10 @@ def test_signed_out_visitor_is_redirected(client):
 # Active state                                                        #
 # ------------------------------------------------------------------ #
 
-@pytest.mark.parametrize("label", ["This Month", "Last 3 Months", "Last 6 Months", "All Time"])
+
+@pytest.mark.parametrize(
+    "label", ["This Month", "Last 3 Months", "Last 6 Months", "All Time"]
+)
 def test_preset_link_highlights_only_itself(asha_client, label):
     href, _ = preset_links(get_page(asha_client))[label]
     page = asha_client.get(href).text
@@ -273,12 +305,15 @@ def test_preset_link_highlights_only_itself(asha_client, label):
     assert 'class="filter-custom"' in page
 
 
-@pytest.mark.parametrize("label, count", [
-    ("This Month", 1),
-    ("Last 3 Months", 2),
-    ("Last 6 Months", 4),
-    ("All Time", 5),
-])
+@pytest.mark.parametrize(
+    "label, count",
+    [
+        ("This Month", 1),
+        ("Last 3 Months", 2),
+        ("Last 6 Months", 4),
+        ("All Time", 5),
+    ],
+)
 def test_preset_link_filters_every_section(client, label, count):
     from app import _months_before
 
@@ -289,7 +324,12 @@ def test_preset_link_filters_every_section(client, label, count):
     expenses = [
         (500.0, "Food", today, "Today"),
         (400.0, "Bills", three_months_ago, "Three months ago"),
-        (300.0, "Health", three_months_ago - timedelta(days=1), "Over three months ago"),
+        (
+            300.0,
+            "Health",
+            three_months_ago - timedelta(days=1),
+            "Over three months ago",
+        ),
         (200.0, "Shopping", six_months_ago, "Six months ago"),
         (100.0, "Other", six_months_ago - timedelta(days=1), "Over six months ago"),
     ]
