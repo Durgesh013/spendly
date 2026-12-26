@@ -2,3 +2,6 @@ flask==3.1.3
 werkzeug==3.1.6
 pytest==8.3.5
 pytest-flask==1.3.0
+
+# Code formatter, run automatically on edited .py files by the PostToolUse hook in .claude/settings.json
+black==26.12.0
