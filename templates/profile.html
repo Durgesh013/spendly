@@ -75,6 +75,7 @@
                         <th scope="col" role="columnheader">Description</th>
                         <th scope="col" role="columnheader">Category</th>
                         <th scope="col" role="columnheader" class="cell-amount">Amount</th>
+                        <th scope="col" role="columnheader"><span class="visually-hidden">Actions</span></th>
                     </tr>
                 </thead>
                 <tbody role="rowgroup">
@@ -84,6 +85,7 @@
                         <td role="cell" class="cell-description">{{ transaction.description or "—" }}</td>
                         <td role="cell" class="cell-category"><span class="badge badge-{{ transaction.category|lower }}">{{ transaction.category }}</span></td>
                         <td role="cell" class="cell-amount">{{ rupees(transaction.amount) }}</td>
+                        <td role="cell" class="cell-actions"><a href="{{ url_for('edit_expense', id=transaction.id) }}" class="edit-link" aria-label="Edit {{ transaction.description or transaction.category }}, {{ rupees(transaction.amount) }}, {{ transaction.date.strftime('%d %b %Y') }}">Edit</a></td>
                     </tr>
                     {% endfor %}
                 </tbody>

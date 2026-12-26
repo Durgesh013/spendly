@@ -54,19 +54,20 @@ def get_user_by_id(user_id):
 def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
     """Return the user's latest expenses as a list of dicts, newest first.
 
-    Each has date (a datetime.date), description (may be None), category and
-    amount.
+    Each has id, date (a datetime.date), description (may be None), category
+    and amount.
     """
     condition, bounds = _date_filter(date_from, date_to)
     with closing(get_db()) as conn:
         rows = conn.execute(
-            "SELECT date, description, category, amount FROM expenses "
+            "SELECT id, date, description, category, amount FROM expenses "
             "WHERE user_id = ?" + condition + " ORDER BY date DESC, id DESC LIMIT ?",
             (user_id, *bounds, limit),
         ).fetchall()
 
     return [
         {
+            "id": row["id"],
             "date": date.fromisoformat(row["date"]),
             "description": row["description"],
             "category": row["category"],

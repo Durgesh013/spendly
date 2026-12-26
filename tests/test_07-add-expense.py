@@ -168,7 +168,7 @@ def filter_card(page):
 
 
 def transaction_rows(page):
-    """Return Recent Transactions as [date, description, category, amount] lists."""
+    """Return Recent Transactions as [date, description, category, amount, action]."""
     rows = card(page, "Recent Transactions").find_all("tr")
     return [
         [cell.text for cell in row.find_all("td")] for row in rows if row.find_all("td")
@@ -841,6 +841,7 @@ class TestProfilePage:
             "Water bill",
             "Bills",
             "₹300.00",
+            "Edit",
         ] in transaction_rows(page)
         assert stat(page, "Total spent") == "₹400.00"
         assert stat(page, "Transactions") == "2"

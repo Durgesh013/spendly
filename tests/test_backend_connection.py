@@ -113,6 +113,7 @@ def test_tied_top_category_matches_breakdown(asha_id):
 def test_transactions_for_demo_user(demo_id):
     transactions = queries.get_recent_transactions(demo_id)
     assert len(transactions) == 8
+    assert isinstance(transactions[0].pop("id"), int)
     assert transactions[0] == {
         "date": date.today().replace(day=27),
         "description": "Dinner out",

@@ -147,3 +147,34 @@ def create_expense(user_id, amount, category, expense_date, description):
             "VALUES (?, ?, ?, ?, ?)",
             (user_id, amount, category, expense_date, description),
         ).lastrowid
+
+
+def get_expense(expense_id, user_id):
+    """Return the user's expense, or None if they have no expense with that id.
+
+    Has id, amount, category, date ("YYYY-MM-DD") and description (may be None).
+    """
+    with closing(get_db()) as conn:
+        try:
+            return conn.execute(
+                "SELECT id, amount, category, date, description FROM expenses "
+                "WHERE id = ? AND user_id = ?",
+                (expense_id, user_id),
+            ).fetchone()
+        except OverflowError:
+            # The id is too large for SQLite to store, so it cannot exist.
+            return None
+
+
+def update_expense(expense_id, user_id, amount, category, expense_date, description):
+    """Update the user's expense. Return False if they have none with that id.
+
+    Pass already validated values, as for create_expense().
+    """
+    with closing(get_db()) as conn, conn:
+        cursor = conn.execute(
+            "UPDATE expenses SET amount = ?, category = ?, date = ?, description = ? "
+            "WHERE id = ? AND user_id = ?",
+            (amount, category, expense_date, description, expense_id, user_id),
+        )
+        return cursor.rowcount == 1

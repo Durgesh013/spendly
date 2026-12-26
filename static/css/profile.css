@@ -257,6 +257,25 @@
     white-space: nowrap;
 }
 
+.profile-table .cell-actions {
+    padding-right: 0;
+    padding-left: 0.25rem;
+    text-align: right;
+}
+
+.edit-link {
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.edit-link:hover { text-decoration: underline; }
+
+.edit-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
 /* ------------------------------------------------------------------ */
 /* Category colours                                                    */
 /* ------------------------------------------------------------------ */
@@ -339,6 +358,12 @@
 /* Responsive                                                          */
 /* ------------------------------------------------------------------ */
 
+/* Keeps large amounts and the edit links inside the card. */
+@media (max-width: 1000px) {
+    .profile-table th,
+    .profile-table td { padding-right: 0.35rem; padding-left: 0.35rem; }
+}
+
 @media (max-width: 900px) {
     .profile-grid { grid-template-columns: minmax(0, 1fr); }
 }
@@ -371,7 +396,7 @@
     .profile-table tbody tr {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-areas: "description amount" "date category";
+        grid-template-areas: "description amount" "date category" "actions actions";
         gap: 0.35rem 1rem;
         align-items: center;
         padding: 0.9rem 0;
@@ -385,4 +410,5 @@
     .cell-description { grid-area: description; font-weight: 500; }
     .cell-category { grid-area: category; justify-self: end; }
     .cell-amount { grid-area: amount; }
+    .profile-table .cell-actions { grid-area: actions; padding: 0; }
 }

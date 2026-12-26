@@ -102,7 +102,8 @@ pytest -s
 | `GET /profile` | Implemented — renders `profile.html` with the signed-in user's data, optionally filtered by `date_from` and `date_to`; redirects to `/login` if signed out |
 | `GET /expenses/add` | Implemented — renders `add_expense.html`; redirects to `/login` if signed out |
 | `POST /expenses/add` | Implemented — saves the expense, redirects to `/profile`; redirects to `/login` if signed out |
-| `GET /expenses/<id>/edit` | Stub — Step 8 |
+| `GET /expenses/<id>/edit` | Implemented — renders `edit_expense.html` with the saved details; 404 unless the expense belongs to the signed-in user; redirects to `/login` if signed out |
+| `POST /expenses/<id>/edit` | Implemented — updates the expense, redirects to `/profile`; same access rules as `GET` |
 | `GET /expenses/<id>/delete` | Stub — Step 9 |
 
 **Do not implement a stub route unless the active task explicitly targets that step.**
