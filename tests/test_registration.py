@@ -61,7 +61,9 @@ def test_login_opened_directly_has_no_message(client):
 
 
 def test_stored_row_is_normalised_and_hashed(client):
-    client.post("/register", data=form_with(name="  Asha Rao ", email=" Asha.Rao@Example.COM "))
+    client.post(
+        "/register", data=form_with(name="  Asha Rao ", email=" Asha.Rao@Example.COM ")
+    )
     rows = fetch_all(
         "SELECT name, password_hash FROM users WHERE email = ?", (VALID["email"],)
     )
@@ -85,7 +87,18 @@ def test_blank_name_rejected(client, name):
 
 @pytest.mark.parametrize(
     "email",
-    ["", None, "a", "a@b", "@b.com", "a@.com", "a@b..com", "a@b.com.", "a@@b.com", "a b@c.com"],
+    [
+        "",
+        None,
+        "a",
+        "a@b",
+        "@b.com",
+        "a@.com",
+        "a@b..com",
+        "a@b.com.",
+        "a@@b.com",
+        "a b@c.com",
+    ],
 )
 def test_invalid_email_rejected(client, email):
     assert_rejected(client, form_with(email=email), 400, EMAIL_ERROR)
@@ -103,8 +116,12 @@ def test_short_password_rejected(client, password):
 
 @pytest.mark.parametrize("password", ["12345678", " " * 8])
 def test_eight_character_password_accepted_untrimmed(client, password):
-    assert client.post("/register", data=form_with(password=password)).status_code == 302
-    stored = fetch_all("SELECT password_hash FROM users WHERE email = ?", (VALID["email"],))
+    assert (
+        client.post("/register", data=form_with(password=password)).status_code == 302
+    )
+    stored = fetch_all(
+        "SELECT password_hash FROM users WHERE email = ?", (VALID["email"],)
+    )
     assert check_password_hash(stored[0][0], password)
 
 
@@ -147,6 +164,8 @@ def test_demo_data_unchanged(client):
 
 def test_create_user_returns_id_and_raises_on_duplicate(app):
     user_id = create_user(**VALID)
-    assert fetch_all("SELECT email FROM users WHERE id = ?", (user_id,)) == [(VALID["email"],)]
+    assert fetch_all("SELECT email FROM users WHERE id = ?", (user_id,)) == [
+        (VALID["email"],)
+    ]
     with pytest.raises(sqlite3.IntegrityError):
         create_user(**VALID)

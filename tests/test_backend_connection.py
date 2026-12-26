@@ -1,4 +1,5 @@
 """The profile queries, and GET /profile with real data."""
+
 from contextlib import closing
 from datetime import date
 
@@ -33,7 +34,9 @@ def execute(sql, params):
         conn.execute(sql, params)
 
 
-def add_expense(user_id, amount=100.0, category="Food", day="2026-01-15", description="Lunch"):
+def add_expense(
+    user_id, amount=100.0, category="Food", day="2026-01-15", description="Lunch"
+):
     execute(
         "INSERT INTO expenses (user_id, amount, category, date, description) "
         "VALUES (?, ?, ?, ?, ?)",
@@ -45,8 +48,11 @@ def add_expense(user_id, amount=100.0, category="Food", day="2026-01-15", descri
 # get_user_by_id                                                      #
 # ------------------------------------------------------------------ #
 
+
 def test_user(asha_id):
-    execute("UPDATE users SET created_at = ? WHERE id = ?", ("2026-01-31 23:59:59", asha_id))
+    execute(
+        "UPDATE users SET created_at = ? WHERE id = ?", ("2026-01-31 23:59:59", asha_id)
+    )
     assert queries.get_user_by_id(asha_id) == {
         "name": "Asha Rao",
         "email": "asha@example.com",
@@ -67,6 +73,7 @@ def test_unknown_user(app, user_id):
 # ------------------------------------------------------------------ #
 # get_summary_stats                                                   #
 # ------------------------------------------------------------------ #
+
 
 def test_stats_for_demo_user(demo_id):
     assert queries.get_summary_stats(demo_id) == {
@@ -102,9 +109,11 @@ def test_tied_top_category_matches_breakdown(asha_id):
 # get_recent_transactions                                             #
 # ------------------------------------------------------------------ #
 
+
 def test_transactions_for_demo_user(demo_id):
     transactions = queries.get_recent_transactions(demo_id)
     assert len(transactions) == 8
+    assert isinstance(transactions[0].pop("id"), int)
     assert transactions[0] == {
         "date": date.today().replace(day=27),
         "description": "Dinner out",
@@ -150,6 +159,7 @@ def test_transactions_are_limited_but_stats_are_not(asha_id):
 # get_category_breakdown                                              #
 # ------------------------------------------------------------------ #
 
+
 def test_breakdown_for_demo_user(demo_id):
     categories = queries.get_category_breakdown(demo_id)
     assert len(categories) == 7
@@ -164,12 +174,15 @@ def test_breakdown_without_expenses(asha_id):
     assert queries.get_category_breakdown(asha_id) == []
 
 
-@pytest.mark.parametrize("amounts, percentages", [
-    ([100.0, 100.0, 100.0], [34, 33, 33]),  # Rounding alone gives 99.
-    ([396.0, 306.0, 298.0], [39, 31, 30]),  # Rounding alone gives 101.
-    ([50.0], [100]),
-    ([0.0, 0.0], [0, 0]),
-])
+@pytest.mark.parametrize(
+    "amounts, percentages",
+    [
+        ([100.0, 100.0, 100.0], [34, 33, 33]),  # Rounding alone gives 99.
+        ([396.0, 306.0, 298.0], [39, 31, 30]),  # Rounding alone gives 101.
+        ([50.0], [100]),
+        ([0.0, 0.0], [0, 0]),
+    ],
+)
 def test_percentages(asha_id, amounts, percentages):
     for name, amount in zip(["Bills", "Food", "Health"], amounts):
         add_expense(asha_id, amount, name)
@@ -180,6 +193,7 @@ def test_percentages(asha_id, amounts, percentages):
 # ------------------------------------------------------------------ #
 # All queries                                                         #
 # ------------------------------------------------------------------ #
+
 
 def test_queries_exclude_other_users(demo_id, asha_id):
     add_expense(asha_id, 50.0, "Health", description="Asha's vitamins")
@@ -198,6 +212,7 @@ def test_queries_exclude_other_users(demo_id, asha_id):
 # ------------------------------------------------------------------ #
 # GET /profile                                                        #
 # ------------------------------------------------------------------ #
+
 
 def test_page_without_expenses(asha_client):
     response = asha_client.get("/profile")
@@ -225,7 +240,9 @@ def test_page_shows_new_expense(asha_client, asha_id):
 
 
 def test_page_shows_member_since(asha_client, asha_id):
-    execute("UPDATE users SET created_at = ? WHERE id = ?", ("2026-06-15 10:00:00", asha_id))
+    execute(
+        "UPDATE users SET created_at = ? WHERE id = ?", ("2026-06-15 10:00:00", asha_id)
+    )
     assert "Member since June 2026" in asha_client.get("/profile").text
     execute("UPDATE users SET created_at = NULL WHERE id = ?", (asha_id,))
     assert "Member since" not in asha_client.get("/profile").text

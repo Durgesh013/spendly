@@ -9,6 +9,7 @@ Based on .claude/specs/06-date-filter-profile-page.md. Where the spec is silent:
 
 Pages are read through their text, labels and links rather than CSS classes.
 """
+
 import re
 from calendar import monthrange
 from contextlib import closing
@@ -48,8 +49,21 @@ EVERYTHING = ["Day after end", *IN_RANGE, "Day before start"]
 # Reading the page                                                    #
 # ------------------------------------------------------------------ #
 
-VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input",
-             "link", "meta", "source", "track", "wbr"}
+VOID_TAGS = {
+    "area",
+    "base",
+    "br",
+    "col",
+    "embed",
+    "hr",
+    "img",
+    "input",
+    "link",
+    "meta",
+    "source",
+    "track",
+    "wbr",
+}
 
 
 class Node:
@@ -171,11 +185,16 @@ class ProfilePage:
         """Labels of the preset links whose markup differs from the others."""
         looks = {
             label: tuple(
-                (node.tag, tuple(sorted(
-                    (name, value or "")
-                    for name, value in node.attrs.items()
-                    if name != "href"
-                )))
+                (
+                    node.tag,
+                    tuple(
+                        sorted(
+                            (name, value or "")
+                            for name, value in node.attrs.items()
+                            if name != "href"
+                        )
+                    ),
+                )
                 for node in self.preset_link(label).walk()
             )
             for label in PRESETS
@@ -186,7 +205,8 @@ class ProfilePage:
     @property
     def custom_form(self):
         forms = [
-            form for form in self.tree.find_all("form")
+            form
+            for form in self.tree.find_all("form")
             if any(i.attrs.get("name") == "date_from" for i in form.find_all("input"))
         ]
         assert len(forms) == 1, "Expected one custom date range form"
@@ -194,8 +214,7 @@ class ProfilePage:
 
     def date_input(self, name):
         inputs = [
-            i for i in self.custom_form.find_all("input")
-            if i.attrs.get("name") == name
+            i for i in self.custom_form.find_all("input") if i.attrs.get("name") == name
         ]
         assert len(inputs) == 1, f"Expected one {name!r} input"
         return inputs[0]
@@ -208,11 +227,14 @@ class ProfilePage:
             nodes.append(parent)
             parent = parent.parent
         return [
-            (node.tag, sorted(
-                (name, value or "")
-                for name, value in node.attrs.items()
-                if name != "value"
-            ))
+            (
+                node.tag,
+                sorted(
+                    (name, value or "")
+                    for name, value in node.attrs.items()
+                    if name != "value"
+                ),
+            )
             for node in nodes
         ]
 
@@ -224,6 +246,7 @@ def view(client, **params):
 # ------------------------------------------------------------------ #
 # Data helpers and fixtures                                           #
 # ------------------------------------------------------------------ #
+
 
 def add_expense(user_id, day, amount=100.0, category="Food", description="Lunch"):
     with closing(db.get_db()) as conn, conn:
@@ -237,7 +260,9 @@ def add_expense(user_id, day, amount=100.0, category="Food", description="Lunch"
 def snapshot():
     with closing(db.get_db()) as conn:
         return {
-            "users": [tuple(r) for r in conn.execute("SELECT * FROM users ORDER BY id")],
+            "users": [
+                tuple(r) for r in conn.execute("SELECT * FROM users ORDER BY id")
+            ],
             "expenses": [
                 tuple(r) for r in conn.execute("SELECT * FROM expenses ORDER BY id")
             ],
@@ -253,7 +278,9 @@ def months_back(day, months):
 def preset_range(label, today):
     """The (first, last) day each dated preset should cover."""
     if label == "This Month":
-        return today.replace(day=1), today.replace(day=monthrange(today.year, today.month)[1])
+        return today.replace(day=1), today.replace(
+            day=monthrange(today.year, today.month)[1]
+        )
     months = {"Last 3 Months": 3, "Last 6 Months": 6}[label]
     return months_back(today, months), today
 
@@ -294,12 +321,17 @@ def demo_client(client):
 # Auth guard                                                          #
 # ------------------------------------------------------------------ #
 
-@pytest.mark.parametrize("params", [
-    {},
-    JANUARY_RANGE,
-    {"date_from": "not-a-date", "date_to": "2026-01-20"},
-    {"date_from": "2026-01-20", "date_to": "2026-01-10"},
-], ids=["no-filter", "valid", "malformed", "reversed"])
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {},
+        JANUARY_RANGE,
+        {"date_from": "not-a-date", "date_to": "2026-01-20"},
+        {"date_from": "2026-01-20", "date_to": "2026-01-10"},
+    ],
+    ids=["no-filter", "valid", "malformed", "reversed"],
+)
 def test_signed_out_request_redirects_to_login(client, params):
     response = client.get("/profile", query_string=params)
     assert response.status_code == 302, "Signed-out users must be redirected"
@@ -317,6 +349,7 @@ def test_filtered_request_after_logout_redirects_to_login(demo_client):
 # ------------------------------------------------------------------ #
 # Unfiltered view and filter bar                                      #
 # ------------------------------------------------------------------ #
+
 
 def test_no_query_params_shows_all_expenses(demo_client):
     page = view(demo_client)
@@ -345,10 +378,12 @@ def test_custom_range_form_submits_dates_to_profile_by_get(demo_client):
     assert page.date_input("date_from").attrs.get("type") == "date"
     assert page.date_input("date_to").attrs.get("type") == "date"
     submits = [
-        b.text for b in form.find_all("button")
+        b.text
+        for b in form.find_all("button")
         if b.attrs.get("type", "submit") == "submit"
     ] + [
-        i.attrs.get("value") for i in form.find_all("input")
+        i.attrs.get("value")
+        for i in form.find_all("input")
         if i.attrs.get("type") == "submit"
     ]
     assert "Apply" in submits, "Expected an Apply submit button"
@@ -373,6 +408,7 @@ def test_all_time_link_removes_active_filter(ledger_client):
 # ------------------------------------------------------------------ #
 # Presets                                                             #
 # ------------------------------------------------------------------ #
+
 
 @pytest.mark.parametrize("label", ["This Month", "Last 3 Months", "Last 6 Months"])
 def test_preset_link_carries_expected_range(demo_client, label):
@@ -413,16 +449,27 @@ def test_this_month_includes_all_current_month_seed_data(demo_client, app):
     assert "Last month's bill" not in page.descriptions
 
 
-@pytest.mark.parametrize("today, label, first, last", [
-    (date(2026, 5, 31), "Last 3 Months", "2026-02-28", "2026-05-31"),
-    (date(2024, 5, 31), "Last 3 Months", "2024-02-29", "2024-05-31"),
-    (date(2026, 12, 31), "Last 6 Months", "2026-06-30", "2026-12-31"),
-    (date(2026, 1, 15), "Last 3 Months", "2025-10-15", "2026-01-15"),
-    (date(2026, 3, 10), "Last 6 Months", "2025-09-10", "2026-03-10"),
-    (date(2028, 2, 10), "This Month", "2028-02-01", "2028-02-29"),
-    (date(2026, 12, 5), "This Month", "2026-12-01", "2026-12-31"),
-], ids=["clamp", "clamp-leap", "clamp-30-days", "year-3", "year-6",
-        "leap-february", "december"])
+@pytest.mark.parametrize(
+    "today, label, first, last",
+    [
+        (date(2026, 5, 31), "Last 3 Months", "2026-02-28", "2026-05-31"),
+        (date(2024, 5, 31), "Last 3 Months", "2024-02-29", "2024-05-31"),
+        (date(2026, 12, 31), "Last 6 Months", "2026-06-30", "2026-12-31"),
+        (date(2026, 1, 15), "Last 3 Months", "2025-10-15", "2026-01-15"),
+        (date(2026, 3, 10), "Last 6 Months", "2025-09-10", "2026-03-10"),
+        (date(2028, 2, 10), "This Month", "2028-02-01", "2028-02-29"),
+        (date(2026, 12, 5), "This Month", "2026-12-01", "2026-12-31"),
+    ],
+    ids=[
+        "clamp",
+        "clamp-leap",
+        "clamp-30-days",
+        "year-3",
+        "year-6",
+        "leap-february",
+        "december",
+    ],
+)
 def test_preset_dates_at_calendar_edges(
     demo_client, monkeypatch, today, label, first, last
 ):
@@ -452,6 +499,7 @@ def test_following_preset_highlights_only_that_preset(demo_client, label):
 # ------------------------------------------------------------------ #
 # Custom range                                                        #
 # ------------------------------------------------------------------ #
+
 
 def test_custom_range_filters_transactions_inclusively(ledger_client):
     page = view(ledger_client, **JANUARY_RANGE)
@@ -529,9 +577,9 @@ def test_custom_range_is_indicated_instead_of_a_preset(ledger_client):
     unfiltered = view(ledger_client)
     custom = view(ledger_client, **JANUARY_RANGE)
     assert custom.highlighted_presets() == [], "No preset matches a custom range"
-    assert custom.custom_range_look() != unfiltered.custom_range_look(), (
-        "The custom range fields should be marked as active"
-    )
+    assert (
+        custom.custom_range_look() != unfiltered.custom_range_look()
+    ), "The custom range fields should be marked as active"
 
 
 @pytest.mark.parametrize("params", [{}, JANUARY_RANGE], ids=["all-time", "custom"])
@@ -546,6 +594,7 @@ def test_every_amount_shows_rupee_symbol(ledger_client, params):
 # ------------------------------------------------------------------ #
 # Empty states                                                        #
 # ------------------------------------------------------------------ #
+
 
 def assert_empty_period(page):
     assert page.stats == ("₹0.00", "0", "—")
@@ -580,6 +629,7 @@ def test_unfiltered_user_without_expenses_keeps_original_messages(asha_client):
 # Invalid input                                                       #
 # ------------------------------------------------------------------ #
 
+
 def assert_unfiltered_ledger(page):
     assert page.descriptions == EVERYTHING
     assert page.stats == ("₹6,649.50", "5", "Bills")
@@ -587,34 +637,54 @@ def assert_unfiltered_ledger(page):
     assert page.highlighted_presets() == ["All Time"]
 
 
-@pytest.mark.parametrize("params", [
-    {"date_from": "2026-01-10"},
-    {"date_to": "2026-01-20"},
-    {"date_from": "", "date_to": ""},
-    {"date_from": "2026-01-10", "date_to": ""},
-    {"date_from": "", "date_to": "2026-01-20"},
-], ids=["only-from", "only-to", "both-empty", "empty-to", "empty-from"])
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"date_from": "2026-01-10"},
+        {"date_to": "2026-01-20"},
+        {"date_from": "", "date_to": ""},
+        {"date_from": "2026-01-10", "date_to": ""},
+        {"date_from": "", "date_to": "2026-01-20"},
+    ],
+    ids=["only-from", "only-to", "both-empty", "empty-to", "empty-from"],
+)
 def test_absent_date_falls_back_to_all_time(ledger_client, params):
     page = view(ledger_client, **params)
     assert_unfiltered_ledger(page)
     assert RANGE_ERROR not in page.html
 
 
-@pytest.mark.parametrize("bad_value", [
-    "not-a-date",
-    "2026-13-01",
-    "2026-02-30",
-    "2026-02-29",
-    "15/01/2026",
-    "20260115",
-    "2026-01",
-    "2026-01-15T00:00:00",
-    "   ",
-    "9" * 5000,
-    "2026-01-15' OR '1'='1",
-    "2026-01-15'; DROP TABLE expenses; --",
-], ids=["words", "month-13", "february-30", "non-leap", "slashes", "compact",
-        "no-day", "timestamp", "spaces", "very-long", "sql-or", "sql-drop"])
+@pytest.mark.parametrize(
+    "bad_value",
+    [
+        "not-a-date",
+        "2026-13-01",
+        "2026-02-30",
+        "2026-02-29",
+        "15/01/2026",
+        "20260115",
+        "2026-01",
+        "2026-01-15T00:00:00",
+        "   ",
+        "9" * 5000,
+        "2026-01-15' OR '1'='1",
+        "2026-01-15'; DROP TABLE expenses; --",
+    ],
+    ids=[
+        "words",
+        "month-13",
+        "february-30",
+        "non-leap",
+        "slashes",
+        "compact",
+        "no-day",
+        "timestamp",
+        "spaces",
+        "very-long",
+        "sql-or",
+        "sql-drop",
+    ],
+)
 @pytest.mark.parametrize("field", ["date_from", "date_to"])
 def test_malformed_date_silently_falls_back_to_all_time(
     ledger_client, field, bad_value
@@ -624,11 +694,15 @@ def test_malformed_date_silently_falls_back_to_all_time(
     assert RANGE_ERROR not in page.html, "Malformed input must not flash an error"
 
 
-@pytest.mark.parametrize("date_from, date_to", [
-    ("2026-01-20", "2026-01-10"),
-    ("2026-01-16", "2026-01-15"),
-    ("2027-01-01", "2026-01-01"),
-], ids=["ten-days", "one-day", "one-year"])
+@pytest.mark.parametrize(
+    "date_from, date_to",
+    [
+        ("2026-01-20", "2026-01-10"),
+        ("2026-01-16", "2026-01-15"),
+        ("2027-01-01", "2026-01-01"),
+    ],
+    ids=["ten-days", "one-day", "one-year"],
+)
 def test_reversed_range_flashes_error_and_shows_all_time(
     ledger_client, date_from, date_to
 ):
@@ -646,6 +720,7 @@ def test_reversed_range_error_does_not_persist(ledger_client):
 # ------------------------------------------------------------------ #
 # Side effects and styling rules                                      #
 # ------------------------------------------------------------------ #
+
 
 def test_viewing_with_filters_does_not_change_data(ledger_client):
     before = snapshot()

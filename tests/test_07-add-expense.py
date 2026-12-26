@@ -3,6 +3,7 @@
 The `app` fixture (conftest.py) gives each test a fresh seeded temporary
 database, and `client` comes from pytest-flask.
 """
+
 from contextlib import closing
 from datetime import date, timedelta
 from html.parser import HTMLParser
@@ -40,8 +41,21 @@ PASSWORD = "password123"
 # HTML helpers                                                        #
 # ------------------------------------------------------------------ #
 
-VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input",
-             "link", "meta", "source", "track", "wbr"}
+VOID_TAGS = {
+    "area",
+    "base",
+    "br",
+    "col",
+    "embed",
+    "hr",
+    "img",
+    "input",
+    "link",
+    "meta",
+    "source",
+    "track",
+    "wbr",
+}
 
 
 class Node:
@@ -59,7 +73,8 @@ class Node:
 
     def find_all(self, tag=None, **attrs):
         return [
-            node for node in self.walk()
+            node
+            for node in self.walk()
             if (tag is None or node.tag == tag)
             and all(node.attrs.get(key) == value for key, value in attrs.items())
         ]
@@ -129,10 +144,11 @@ def form_values(page):
         "amount": page.find("input", name="amount").attrs.get("value") or "",
         "category": selected[0] if selected else "",
         "date": page.find("input", name="date").attrs.get("value") or "",
-        "description":
+        "description": (
             page.find("input", name="description").attrs.get("value") or ""
             if page.find_all("input", name="description")
-            else page.find("textarea", name="description").raw_text().strip(),
+            else page.find("textarea", name="description").raw_text().strip()
+        ),
     }
 
 
@@ -152,11 +168,10 @@ def filter_card(page):
 
 
 def transaction_rows(page):
-    """Return Recent Transactions as [date, description, category, amount] lists."""
+    """Return Recent Transactions as [date, description, category, amount, action]."""
     rows = card(page, "Recent Transactions").find_all("tr")
     return [
-        [cell.text for cell in row.find_all("td")]
-        for row in rows if row.find_all("td")
+        [cell.text for cell in row.find_all("td")] for row in rows if row.find_all("td")
     ]
 
 
@@ -174,7 +189,8 @@ def category_rows(page):
 def success_elements(page):
     """Return the innermost elements that show the success message."""
     return [
-        node for node in page.walk()
+        node
+        for node in page.walk()
         if node.text == SUCCESS_MESSAGE
         and not any(
             isinstance(child, Node) and child.text == SUCCESS_MESSAGE
@@ -186,6 +202,7 @@ def success_elements(page):
 # ------------------------------------------------------------------ #
 # App and database helpers                                            #
 # ------------------------------------------------------------------ #
+
 
 def path_for(app, endpoint, **values):
     with app.test_request_context():
@@ -282,6 +299,7 @@ def assert_saved(client, add_url, profile_url, user_id, data):
 # Database layer                                                      #
 # ------------------------------------------------------------------ #
 
+
 class TestDatabaseHelpers:
     def test_categories_constant_holds_the_seven_spec_categories(self):
         assert isinstance(db.CATEGORIES, tuple), "CATEGORIES should be a tuple"
@@ -302,6 +320,7 @@ class TestDatabaseHelpers:
 # ------------------------------------------------------------------ #
 # Auth guard                                                          #
 # ------------------------------------------------------------------ #
+
 
 class TestAuthGuard:
     def test_get_signed_out_redirects_to_login(self, client, app, add_url):
@@ -370,6 +389,7 @@ class TestAuthGuard:
 # The form                                                            #
 # ------------------------------------------------------------------ #
 
+
 class TestAddExpenseForm:
     def test_get_signed_in_shows_empty_form_with_todays_date(
         self, auth_client, add_url
@@ -411,7 +431,8 @@ class TestAddExpenseForm:
         page = parse(auth_client.get(add_url))
 
         [control] = [
-            n for n in page.find_all(name=field)
+            n
+            for n in page.find_all(name=field)
             if n.tag in ("input", "select", "textarea")
         ]
         labels = page.find_all("label", **{"for": control.attrs.get("id")})
@@ -435,14 +456,22 @@ class TestAddExpenseForm:
 # Successful submission                                               #
 # ------------------------------------------------------------------ #
 
+
 class TestValidSubmission:
     def test_post_valid_details_saves_expense_and_redirects_to_profile(
         self, auth_client, add_url, profile_url, user_id
     ):
         row = assert_saved(
-            auth_client, add_url, profile_url, user_id,
-            valid_form(amount="1234.56", category="Health",
-                       date="2026-03-04", description="Pharmacy"),
+            auth_client,
+            add_url,
+            profile_url,
+            user_id,
+            valid_form(
+                amount="1234.56",
+                category="Health",
+                date="2026-03-04",
+                description="Pharmacy",
+            ),
         )
 
         assert row["user_id"] == user_id
@@ -453,8 +482,15 @@ class TestValidSubmission:
 
     @pytest.mark.parametrize(
         "amount, stored",
-        [("0.01", 0.01), ("1", 1.0), ("12.5", 12.5), ("10.55", 10.55),
-         ("100.00", 100.0), ("99999999", 99999999.0), ("99999999.99", 99999999.99)],
+        [
+            ("0.01", 0.01),
+            ("1", 1.0),
+            ("12.5", 12.5),
+            ("10.55", 10.55),
+            ("100.00", 100.0),
+            ("99999999", 99999999.0),
+            ("99999999.99", 99999999.99),
+        ],
     )
     def test_post_amount_within_limits_is_saved(
         self, auth_client, add_url, profile_url, user_id, amount, stored
@@ -470,7 +506,10 @@ class TestValidSubmission:
         self, auth_client, add_url, profile_url, user_id, category
     ):
         row = assert_saved(
-            auth_client, add_url, profile_url, user_id,
+            auth_client,
+            add_url,
+            profile_url,
+            user_id,
             valid_form(category=category),
         )
 
@@ -478,15 +517,22 @@ class TestValidSubmission:
 
     @pytest.mark.parametrize(
         "expense_date",
-        [(date.today() + timedelta(days=45)).isoformat(), "2099-12-31",
-         "2020-01-01", "2028-02-29"],
+        [
+            (date.today() + timedelta(days=45)).isoformat(),
+            "2099-12-31",
+            "2020-01-01",
+            "2028-02-29",
+        ],
         ids=["upcoming", "far_future", "past", "leap_day"],
     )
     def test_post_future_past_and_leap_dates_are_saved(
         self, auth_client, add_url, profile_url, user_id, expense_date
     ):
         row = assert_saved(
-            auth_client, add_url, profile_url, user_id,
+            auth_client,
+            add_url,
+            profile_url,
+            user_id,
             valid_form(date=expense_date),
         )
 
@@ -508,7 +554,10 @@ class TestValidSubmission:
         self, auth_client, add_url, profile_url, user_id, description
     ):
         row = assert_saved(
-            auth_client, add_url, profile_url, user_id,
+            auth_client,
+            add_url,
+            profile_url,
+            user_id,
             valid_form(description=description),
         )
 
@@ -533,7 +582,10 @@ class TestValidSubmission:
         self, auth_client, add_url, profile_url, user_id, description
     ):
         row = assert_saved(
-            auth_client, add_url, profile_url, user_id,
+            auth_client,
+            add_url,
+            profile_url,
+            user_id,
             valid_form(description=description),
         )
 
@@ -546,7 +598,10 @@ class TestValidSubmission:
         count_before = len(all_expenses())
 
         row = assert_saved(
-            auth_client, add_url, profile_url, user_id,
+            auth_client,
+            add_url,
+            profile_url,
+            user_id,
             valid_form(description=payload),
         )
 
@@ -577,12 +632,36 @@ class TestValidSubmission:
 # Validation errors                                                   #
 # ------------------------------------------------------------------ #
 
+
 class TestValidationErrors:
     @pytest.mark.parametrize(
         "amount",
-        ["", "   ", "0", "0.00", "-1", "-0.01", "abc", "12abc", "1,000", "₹100",
-         "nan", "NaN", "inf", "-inf", "Infinity", "1e5", "1E2", "1_000", "0x10",
-         "10.555", "0.001", "1.2.3", "100000000", "100000000.00"],
+        [
+            "",
+            "   ",
+            "0",
+            "0.00",
+            "-1",
+            "-0.01",
+            "abc",
+            "12abc",
+            "1,000",
+            "₹100",
+            "nan",
+            "NaN",
+            "inf",
+            "-inf",
+            "Infinity",
+            "1e5",
+            "1E2",
+            "1_000",
+            "0x10",
+            "10.555",
+            "0.001",
+            "1.2.3",
+            "100000000",
+            "100000000.00",
+        ],
     )
     def test_post_invalid_amount_is_rejected(self, auth_client, add_url, amount):
         assert_rejected(auth_client, add_url, valid_form(amount=amount), AMOUNT_ERROR)
@@ -591,9 +670,7 @@ class TestValidationErrors:
         "category",
         ["", "Travel", "food", "FOOD", "Food,Bills", "Food' OR '1'='1"],
     )
-    def test_post_unlisted_category_is_rejected(
-        self, auth_client, add_url, category
-    ):
+    def test_post_unlisted_category_is_rejected(self, auth_client, add_url, category):
         assert_rejected(
             auth_client, add_url, valid_form(category=category), CATEGORY_ERROR
         )
@@ -608,30 +685,36 @@ class TestValidationErrors:
 
     @pytest.mark.parametrize(
         "expense_date",
-        ["", "2026-02-30", "2026-02-29", "2026-04-31", "2026-13-01", "2026-00-10",
-         "26-01-05", "05-01-2026", "2026/01/05", "20260105",
-         "2026-01-05T10:00", "today"],
+        [
+            "",
+            "2026-02-30",
+            "2026-02-29",
+            "2026-04-31",
+            "2026-13-01",
+            "2026-00-10",
+            "26-01-05",
+            "05-01-2026",
+            "2026/01/05",
+            "20260105",
+            "2026-01-05T10:00",
+            "today",
+        ],
     )
-    def test_post_invalid_date_is_rejected(
-        self, auth_client, add_url, expense_date
-    ):
-        assert_rejected(
-            auth_client, add_url, valid_form(date=expense_date), DATE_ERROR
-        )
+    def test_post_invalid_date_is_rejected(self, auth_client, add_url, expense_date):
+        assert_rejected(auth_client, add_url, valid_form(date=expense_date), DATE_ERROR)
 
     @pytest.mark.parametrize("length", [201, 5000])
-    def test_post_overlong_description_is_rejected(
-        self, auth_client, add_url, length
-    ):
+    def test_post_overlong_description_is_rejected(self, auth_client, add_url, length):
         assert_rejected(
-            auth_client, add_url,
-            valid_form(description="a" * length), DESCRIPTION_ERROR,
+            auth_client,
+            add_url,
+            valid_form(description="a" * length),
+            DESCRIPTION_ERROR,
         )
 
     @pytest.mark.parametrize(
         "missing, message",
-        [("amount", AMOUNT_ERROR), ("category", CATEGORY_ERROR),
-         ("date", DATE_ERROR)],
+        [("amount", AMOUNT_ERROR), ("category", CATEGORY_ERROR), ("date", DATE_ERROR)],
     )
     def test_post_missing_required_field_is_rejected(
         self, auth_client, add_url, missing, message
@@ -644,10 +727,11 @@ class TestValidationErrors:
     @pytest.mark.parametrize(
         "overrides, message",
         [
-            ({"amount": "x", "category": "x", "date": "x",
-              "description": "a" * 201}, AMOUNT_ERROR),
-            ({"category": "x", "date": "x", "description": "a" * 201},
-             CATEGORY_ERROR),
+            (
+                {"amount": "x", "category": "x", "date": "x", "description": "a" * 201},
+                AMOUNT_ERROR,
+            ),
+            ({"category": "x", "date": "x", "description": "a" * 201}, CATEGORY_ERROR),
             ({"date": "x", "description": "a" * 201}, DATE_ERROR),
         ],
         ids=["amount_first", "category_second", "date_third"],
@@ -671,7 +755,9 @@ class TestValidationErrors:
         self, auth_client, add_url, overrides, message
     ):
         data = valid_form(
-            amount="42.10", category="Shopping", date="2026-03-04",
+            amount="42.10",
+            category="Shopping",
+            date="2026-03-04",
             description="Blue shoes",
         )
         data.update(overrides)
@@ -696,20 +782,20 @@ class TestValidationErrors:
 # Profile page                                                        #
 # ------------------------------------------------------------------ #
 
+
 class TestProfilePage:
     @pytest.mark.parametrize("has_expenses", [False, True], ids=["none", "some"])
     def test_profile_add_expense_link_opens_the_form(
         self, auth_client, add_url, profile_url, user_id, has_expenses
     ):
         if has_expenses:
-            db.create_expense(
-                user_id, 10.0, "Food", date.today().isoformat(), "Tea"
-            )
+            db.create_expense(user_id, 10.0, "Food", date.today().isoformat(), "Tea")
 
         page = parse(auth_client.get(profile_url))
 
         links = [
-            a for a in card(page, "Recent Transactions").find_all("a")
+            a
+            for a in card(page, "Recent Transactions").find_all("a")
             if a.text == "Add expense"
         ]
         assert [a.attrs.get("href") for a in links] == [add_url]
@@ -720,9 +806,7 @@ class TestProfilePage:
     def test_success_message_shows_once_and_not_as_an_error(
         self, auth_client, add_url, profile_url
     ):
-        response = auth_client.post(
-            add_url, data=valid_form(), follow_redirects=True
-        )
+        response = auth_client.post(add_url, data=valid_form(), follow_redirects=True)
 
         assert response.status_code == 200
         assert response.request.path == profile_url
@@ -747,14 +831,17 @@ class TestProfilePage:
 
         response = auth_client.post(
             add_url,
-            data=valid_form(amount="300", category="Bills",
-                            description="Water bill"),
+            data=valid_form(amount="300", category="Bills", description="Water bill"),
             follow_redirects=True,
         )
 
         page = parse(response)
         assert [
-            today.strftime("%d %b %Y"), "Water bill", "Bills", "₹300.00"
+            today.strftime("%d %b %Y"),
+            "Water bill",
+            "Bills",
+            "₹300.00",
+            "Edit",
         ] in transaction_rows(page)
         assert stat(page, "Total spent") == "₹400.00"
         assert stat(page, "Transactions") == "2"
@@ -773,9 +860,7 @@ class TestProfilePage:
         assert len(transaction_rows(page)) == 1
         assert stat(page, "Transactions") == "1"
 
-    def test_expense_without_description_shows_a_dash(
-        self, auth_client, add_url
-    ):
+    def test_expense_without_description_shows_a_dash(self, auth_client, add_url):
         response = auth_client.post(
             add_url, data=valid_form(description=""), follow_redirects=True
         )
@@ -783,9 +868,7 @@ class TestProfilePage:
         [row] = transaction_rows(parse(response))
         assert row[1] == "—"
 
-    def test_script_in_description_is_shown_as_plain_text(
-        self, auth_client, add_url
-    ):
+    def test_script_in_description_is_shown_as_plain_text(self, auth_client, add_url):
         payload = "<script>alert(1)</script>"
 
         response = auth_client.post(
@@ -819,12 +902,8 @@ class TestProfilePage:
         assert stat(page, "Total spent") == "₹0.00"
         assert stat(page, "Transactions") == "0"
 
-    def test_invalid_date_range_error_stays_in_the_filter_card(
-        self, auth_client, app
-    ):
-        url = path_for(
-            app, "profile", date_from="2026-05-10", date_to="2026-05-01"
-        )
+    def test_invalid_date_range_error_stays_in_the_filter_card(self, auth_client, app):
+        url = path_for(app, "profile", date_from="2026-05-10", date_to="2026-05-01")
 
         page = parse(auth_client.get(url))
 
@@ -836,9 +915,7 @@ class TestProfilePage:
         self, auth_client, app, add_url
     ):
         auth_client.post(add_url, data=valid_form())
-        url = path_for(
-            app, "profile", date_from="2026-05-10", date_to="2026-05-01"
-        )
+        url = path_for(app, "profile", date_from="2026-05-10", date_to="2026-05-01")
 
         page = parse(auth_client.get(url))
 

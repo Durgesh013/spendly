@@ -5,7 +5,17 @@ import sqlite3
 from calendar import monthrange
 from datetime import date, datetime
 
-from flask import Flask, flash, redirect, render_template, request, session, url_for
+from flask import (
+    Flask,
+    abort,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
+from werkzeug.routing import IntegerConverter
 
 from database import queries
 from database.db import (
@@ -13,9 +23,11 @@ from database.db import (
     authenticate_user,
     create_expense,
     create_user,
+    get_expense,
     get_user_by_id,
     init_db,
     seed_db,
+    update_expense,
 )
 
 # Domain labels exclude dots so matching stays linear on hostile input.
@@ -29,6 +41,15 @@ app = Flask(__name__)
 # Without SECRET_KEY set, every restart signs all users out.
 app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex()
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
+
+class ExpenseIdConverter(IntegerConverter):
+    """An integer short enough for int(), which rejects over 4300 digits."""
+
+    regex = r"[0-9]{1,100}"
+
+
+app.url_map.converters["expense_id"] = ExpenseIdConverter
 
 with app.app_context():
     init_db()
@@ -75,6 +96,27 @@ def _expense_error(amount, category, expense_date, description):
     if len(description) > MAX_DESCRIPTION_LENGTH:
         return f"Description must be {MAX_DESCRIPTION_LENGTH} characters or fewer."
     return None
+
+
+def _submitted_expense():
+    """Return the submitted expense form fields as text, not yet validated."""
+    return {
+        "amount": request.form.get("amount", "").strip(),
+        # Not trimmed: it must match a category exactly.
+        "category": request.form.get("category", ""),
+        "date": request.form.get("date", "").strip(),
+        "description": request.form.get("description", "").strip(),
+    }
+
+
+def _expense_values(form):
+    """Return a validated form as (amount, category, date, description)."""
+    return (
+        float(form["amount"]),
+        form["category"],
+        _parse_date(form["date"]),
+        form["description"] or None,
+    )
 
 
 def _requested_date_range():
@@ -139,6 +181,7 @@ def prevent_auth_page_caching(response):
 # Routes                                                              #
 # ------------------------------------------------------------------ #
 
+
 @app.route("/")
 def landing():
     return render_template("landing.html")
@@ -158,17 +201,19 @@ def register():
 
     error = _registration_error(name, email, password)
     if error:
-        return render_template(
-            "register.html", error=error, name=name, email=email
-        ), 400
+        return (
+            render_template("register.html", error=error, name=name, email=email),
+            400,
+        )
 
     try:
         create_user(name, email, password)
     except sqlite3.IntegrityError:
         error = "This email is already registered. Please sign in instead."
-        return render_template(
-            "register.html", error=error, name=name, email=email
-        ), 409
+        return (
+            render_template("register.html", error=error, name=name, email=email),
+            409,
+        )
 
     return redirect(url_for("login", registered=1))
 
@@ -250,29 +295,66 @@ def add_expense():
         form = {"date": date.today().isoformat()}
         return render_template("add_expense.html", form=form, categories=CATEGORIES)
 
-    form = {
-        "amount": request.form.get("amount", "").strip(),
-        # Not trimmed: it must match a category exactly.
-        "category": request.form.get("category", ""),
-        "date": request.form.get("date", "").strip(),
-        "description": request.form.get("description", "").strip(),
-    }
+    form = _submitted_expense()
     error = _expense_error(
         form["amount"], form["category"], form["date"], form["description"]
     )
     if error:
-        return render_template(
-            "add_expense.html", error=error, form=form, categories=CATEGORIES
-        ), 400
+        return (
+            render_template(
+                "add_expense.html", error=error, form=form, categories=CATEGORIES
+            ),
+            400,
+        )
 
-    create_expense(
-        user["id"],
-        float(form["amount"]),
-        form["category"],
-        _parse_date(form["date"]),
-        form["description"] or None,
-    )
+    create_expense(user["id"], *_expense_values(form))
     flash("Expense added.", "success")
+    return redirect(url_for("profile"))
+
+
+@app.route("/expenses/<expense_id:id>/edit", methods=["GET", "POST"])
+def edit_expense(id):
+    user = _current_user()
+    if user is None:
+        return redirect(url_for("login"))
+
+    # None if it does not exist or belongs to someone else.
+    expense = get_expense(id, user["id"])
+    if expense is None:
+        abort(404)
+
+    if request.method != "POST":
+        form = {
+            "amount": f"{expense['amount']:.2f}",
+            "category": expense["category"],
+            "date": expense["date"],
+            "description": expense["description"] or "",
+        }
+        return render_template(
+            "edit_expense.html", expense_id=id, form=form, categories=CATEGORIES
+        )
+
+    form = _submitted_expense()
+    error = _expense_error(
+        form["amount"], form["category"], form["date"], form["description"]
+    )
+    if error:
+        return (
+            render_template(
+                "edit_expense.html",
+                error=error,
+                expense_id=id,
+                form=form,
+                categories=CATEGORIES,
+            ),
+            400,
+        )
+
+    updated = update_expense(id, user["id"], *_expense_values(form))
+    if not updated:
+        # Deleted since it was checked above.
+        abort(404)
+    flash("Expense updated.", "success")
     return redirect(url_for("profile"))
 
 
@@ -297,12 +379,8 @@ def privacy():
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
 
-@app.route("/expenses/<int:id>/edit")
-def edit_expense(id):
-    return "Edit expense — coming in Step 8"
 
-
-@app.route("/expenses/<int:id>/delete")
+@app.route("/expenses/<expense_id:id>/delete")
 def delete_expense(id):
     return "Delete expense — coming in Step 9"
 

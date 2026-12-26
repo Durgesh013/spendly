@@ -124,9 +124,7 @@ def test_failed_login_keeps_current_session(client):
 def test_navbar_shows_user_on_every_page(client, path):
     sign_in(client)
     page = client.get(path).text
-    assert re.search(
-        r'<a href="/profile" class="nav-user"[^>]*>Demo User</a>', page
-    )
+    assert re.search(r'<a href="/profile" class="nav-user"[^>]*>Demo User</a>', page)
     assert "Sign out" in page
     assert "Get started" not in page
 

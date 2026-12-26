@@ -3,6 +3,7 @@
 The expense queries take an optional date range: date_from and date_to are
 inclusive "YYYY-MM-DD" strings, and apply only when both are given.
 """
+
 from contextlib import closing
 from datetime import date
 
@@ -22,6 +23,7 @@ def _date_filter(date_from, date_to):
 # ------------------------------------------------------------------ #
 # User                                                                #
 # ------------------------------------------------------------------ #
+
 
 def get_user_by_id(user_id):
     """Return the user's name, email and member_since, or None if not found.
@@ -48,22 +50,24 @@ def get_user_by_id(user_id):
 # Transaction history                                                 #
 # ------------------------------------------------------------------ #
 
+
 def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
     """Return the user's latest expenses as a list of dicts, newest first.
 
-    Each has date (a datetime.date), description (may be None), category and
-    amount.
+    Each has id, date (a datetime.date), description (may be None), category
+    and amount.
     """
     condition, bounds = _date_filter(date_from, date_to)
     with closing(get_db()) as conn:
         rows = conn.execute(
-            "SELECT date, description, category, amount FROM expenses "
+            "SELECT id, date, description, category, amount FROM expenses "
             "WHERE user_id = ?" + condition + " ORDER BY date DESC, id DESC LIMIT ?",
             (user_id, *bounds, limit),
         ).fetchall()
 
     return [
         {
+            "id": row["id"],
             "date": date.fromisoformat(row["date"]),
             "description": row["description"],
             "category": row["category"],
@@ -76,6 +80,7 @@ def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
 # ------------------------------------------------------------------ #
 # Summary stats                                                       #
 # ------------------------------------------------------------------ #
+
 
 def get_summary_stats(user_id, date_from=None, date_to=None):
     """Return total_spent, transaction_count and top_category for the user.
@@ -93,13 +98,16 @@ def get_summary_stats(user_id, date_from=None, date_to=None):
                 (
                     SELECT category
                     FROM expenses
-                    WHERE user_id = ?""" + condition + """
+                    WHERE user_id = ?"""
+            + condition
+            + """
                     GROUP BY category
                     ORDER BY SUM(amount) DESC, category
                     LIMIT 1
                 ) AS top_category
             FROM expenses
-            WHERE user_id = ?""" + condition,
+            WHERE user_id = ?"""
+            + condition,
             (user_id, *bounds, user_id, *bounds),
         ).fetchone()
 
@@ -113,6 +121,7 @@ def get_summary_stats(user_id, date_from=None, date_to=None):
 # ------------------------------------------------------------------ #
 # Category breakdown                                                  #
 # ------------------------------------------------------------------ #
+
 
 def get_category_breakdown(user_id, date_from=None, date_to=None):
     """Return the user's spending per category, largest first.
