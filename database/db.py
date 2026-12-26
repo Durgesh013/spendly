@@ -178,3 +178,12 @@ def update_expense(expense_id, user_id, amount, category, expense_date, descript
             (amount, category, expense_date, description, expense_id, user_id),
         )
         return cursor.rowcount == 1
+
+
+def remove_expense(expense_id, user_id):
+    """Delete the user's expense. Return False if they have none with that id."""
+    with closing(get_db()) as conn, conn:
+        cursor = conn.execute(
+            "DELETE FROM expenses WHERE id = ? AND user_id = ?", (expense_id, user_id)
+        )
+        return cursor.rowcount == 1

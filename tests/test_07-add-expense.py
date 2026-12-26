@@ -841,7 +841,7 @@ class TestProfilePage:
             "Water bill",
             "Bills",
             "₹300.00",
-            "Edit",
+            "Edit Delete",
         ] in transaction_rows(page)
         assert stat(page, "Total spent") == "₹400.00"
         assert stat(page, "Transactions") == "2"

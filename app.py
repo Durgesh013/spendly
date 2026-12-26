@@ -26,6 +26,7 @@ from database.db import (
     get_expense,
     get_user_by_id,
     init_db,
+    remove_expense,
     seed_db,
     update_expense,
 )
@@ -358,6 +359,33 @@ def edit_expense(id):
     return redirect(url_for("profile"))
 
 
+@app.route("/expenses/<expense_id:id>/delete", methods=["GET", "POST"])
+def delete_expense(id):
+    user = _current_user()
+    if user is None:
+        return redirect(url_for("login"))
+
+    # None if it does not exist or belongs to someone else.
+    expense = get_expense(id, user["id"])
+    if expense is None:
+        abort(404)
+
+    # Only a POST may delete: browsers and link previews can follow links.
+    if request.method != "POST":
+        return render_template(
+            "delete_expense.html",
+            expense=expense,
+            expense_date=date.fromisoformat(expense["date"]),
+        )
+
+    removed = remove_expense(id, user["id"])
+    if not removed:
+        # Deleted since it was checked above.
+        abort(404)
+    flash("Expense deleted.", "success")
+    return redirect(url_for("profile"))
+
+
 @app.route("/analytics")
 def analytics():
     if _current_user() is None:
@@ -373,16 +401,6 @@ def terms():
 @app.route("/privacy")
 def privacy():
     return render_template("privacy.html")
-
-
-# ------------------------------------------------------------------ #
-# Placeholder routes — students will implement these                  #
-# ------------------------------------------------------------------ #
-
-
-@app.route("/expenses/<expense_id:id>/delete")
-def delete_expense(id):
-    return "Delete expense — coming in Step 9"
 
 
 if __name__ == "__main__":

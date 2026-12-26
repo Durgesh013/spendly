@@ -15,12 +15,15 @@ spendly/
 │   └── queries.py      # Read-only queries for the profile page
 ├── templates/
 │   ├── base.html       # Shared layout — all templates must extend this
+│   ├── _*.html         # Shared partials and macros, not pages
 │   └── *.html          # One template per page
 ├── static/
 │   ├── css/
 │   │   ├── style.css       # Global styles
 │   │   ├── landing.css     # Landing-page-only styles
-│   │   └── profile.css     # Profile-page-only styles
+│   │   ├── profile.css     # Profile-page-only styles
+│   │   ├── analytics.css   # Analytics-page-only styles
+│   │   └── delete_expense.css  # Delete-confirmation-page-only styles
 │   └── js/
 │       └── main.js         # Vanilla JS only
 └── requirements.txt
@@ -104,7 +107,9 @@ pytest -s
 | `POST /expenses/add` | Implemented — saves the expense, redirects to `/profile`; redirects to `/login` if signed out |
 | `GET /expenses/<id>/edit` | Implemented — renders `edit_expense.html` with the saved details; 404 unless the expense belongs to the signed-in user; redirects to `/login` if signed out |
 | `POST /expenses/<id>/edit` | Implemented — updates the expense, redirects to `/profile`; same access rules as `GET` |
-| `GET /expenses/<id>/delete` | Stub — Step 9 |
+| `GET /expenses/<id>/delete` | Implemented — renders `delete_expense.html` to ask for confirmation, deletes nothing; 404 unless the expense belongs to the signed-in user; redirects to `/login` if signed out |
+| `POST /expenses/<id>/delete` | Implemented — deletes the expense, redirects to `/profile`; same access rules as `GET` |
+| `GET /analytics` | Implemented — renders `analytics.html`; redirects to `/login` if signed out |
 
 **Do not implement a stub route unless the active task explicitly targets that step.**
 
