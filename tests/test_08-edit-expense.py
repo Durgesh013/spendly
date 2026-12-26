@@ -1109,7 +1109,10 @@ class TestProfilePage:
         ]
         for cells, (expense_id, identifiers) in zip(rows, expected):
             links = cells[-1].find_all("a")
-            assert [a.attrs.get("href") for a in links] == [edit_path(app, expense_id)]
+            assert [a.attrs.get("href") for a in links] == [
+                edit_path(app, expense_id),
+                path_for(app, "delete_expense", id=expense_id),
+            ]
             name = accessible_name(page, links[0])
             assert "Edit" in name
             assert any(part and part in name for part in identifiers), name
@@ -1235,7 +1238,7 @@ class TestNeighbouringRoutes:
         assert after[:-1] == before, "Existing expenses must not change"
         assert after[-1]["description"] == "Electricity"
 
-    def test_delete_stub_responds_and_deletes_nothing(
+    def test_delete_page_responds_and_deletes_nothing(
         self, auth_client, app, expense_id
     ):
         before = all_expenses()

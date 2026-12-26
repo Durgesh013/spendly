@@ -1,0 +1,18 @@
+.expense-details {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.6rem 1.25rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+}
+
+.expense-details dt { color: var(--ink-muted); }
+
+/* Wraps a long description that has no spaces. */
+.expense-details dd { overflow-wrap: anywhere; }
+
+/* Includes :hover because .btn-submit changes colour. */
+.btn-danger,
+.btn-danger:hover { background: var(--danger); }
+
+.btn-danger:hover { filter: brightness(0.9); }
