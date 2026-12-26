@@ -9,6 +9,11 @@ git branch --show-current
 ```
 Store this as CURRENT_BRANCH.
 
+If CURRENT_BRANCH is `main` or empty, stop immediately and say:
+"You are on main. Switch to the feature branch you want to ship,
+then run /ship-feature again."
+Do not commit, push or delete anything.
+
 ## Step 2 — Generate commit message
 Run:
 ```bash
@@ -79,9 +84,13 @@ just created. Use squash merge.
 
 Report: "✓ PR merged to main"
 
-## Step 7 — Delete remote branch via GitHub MCP
-Use the GitHub MCP server to delete CURRENT_BRANCH
-from GitHub after the merge.
+## Step 7 — Delete remote branch
+Only after the merge has succeeded, run:
+```bash
+git push origin --delete CURRENT_BRANCH
+```
+The GitHub MCP server has no tool for deleting branches.
+If GitHub already deleted the branch on merge, carry on.
 
 Report: "✓ Remote branch deleted"
 
